@@ -88,8 +88,28 @@ module VGAController(
 	
 
 	// Assign to output color from register if active
-	wire[BITS_PER_COLOR-1:0] colorOut, blockColor, RED, GREEN, BLUE, WHITE; 			  
-	wire isBlock, isEdge;
+	wire[BITS_PER_COLOR-1:0] colorOut, blockColor, paddleColor, RED, GREEN, BLUE, WHITE; 			  
+	wire isBlock, isEdge, isPaddle;
+
+	reg [9:0] paddle_x;
+	reg [8:0] paddle_y;
+	
+	initial begin
+	   paddle_x = 10'd300;
+	   paddle_y = 9'd440;
+	   #80;
+	   $finish;
+	end
+	
+    always @(posedge screenEnd) begin
+	   if (paddle_x > 0 & left) begin
+	       paddle_x <= paddle_x - {9'b0, 1'b1};
+	   end
+	   
+	   if (paddle_x < 600 & right) begin
+	       paddle_x <= paddle_x + {9'b0, 1'b1};
+	   end
+	end
 
     assign RED = 12'b1111_0000_0000; 
 	assign GREEN = 12'b0000_1111_0000; 
@@ -97,10 +117,15 @@ module VGAController(
 	assign WHTIE =12'b1111_1111_1111;	 
 	assign colorOut = active ? colorData : 12'd0; // When not active, output black
 	
-	assign isBlock = (y <= 0.3*VIDEO_HEIGHT)
+	assign isBlock = (y <= 160);
 	assign isBlockEdge = isBlock && (y % 20 == 0 || x % 40 == 0);
 	assign blockColor = isBlockEdge ? WHITE : RED;
+	
+	assign paddleColor = isPaddle ? GREEN : blockColor;
+
+	assign isPaddle = ((x >= paddle_x) & (x <= paddle_x + 40)) & ((y >= paddle_y) & (y <= paddle_y + 10));
+
 
 	// Quickly assign the output colors to their channels using concatenation
-	assign {VGA_R, VGA_G, VGA_B} = isBlock ? blockColor : colorOut;
+	assign {VGA_R, VGA_G, VGA_B} = (isBlock || isPaddle) ? paddleColor : colorOut;
 endmodule
