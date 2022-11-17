@@ -103,11 +103,11 @@ module VGAController(
 	
     always @(posedge screenEnd) begin
 	   if (paddle_x > 0 & left) begin
-	       paddle_x <= paddle_x - {9'b0, 1'b1};
+	       paddle_x <= paddle_x - 10'd3;
 	   end
 	   
 	   if (paddle_x < 600 & right) begin
-	       paddle_x <= paddle_x + {9'b0, 1'b1};
+	       paddle_x <= paddle_x + 10'd3;
 	   end
 	end
 
