@@ -87,16 +87,16 @@ module VGAController(
 		.dataOut(colorData),				       // Color at current pixel
 		.wEn(1'b0)); 						       // We're always reading
 
-	RAM #(
-		.DEPTH(BLOCK_COUNT), 		       // Set depth to contain every color		
-		.DATA_WIDTH(BITS_PER_BLOCK), 		       // Set data width according to the bits per color
-		.ADDRESS_WIDTH(BLOCK_ADDRESS_WIDTH),     // Set address width according to the color count
-		.MEMFILE({FILES_PATH, "hits.mem"}))  // Memory initialization
-	BlocksHits(
-		.clk(clk), 							   	   // Rising edge of the 100 MHz clk
-		.addr(blockAddr),					       // Address of current block
-		.dataOut(blockHits),				       // Remaining hits at current block
-		.wEn(1'b0)); 						       
+	// RAM #(
+	// 	.DEPTH(BLOCK_COUNT), 		       // Set depth to contain every color		
+	// 	.DATA_WIDTH(BITS_PER_BLOCK), 		       // Set data width according to the bits per color
+	// 	.ADDRESS_WIDTH(BLOCK_ADDRESS_WIDTH),     // Set address width according to the color count
+	// 	.MEMFILE({FILES_PATH, "hits.mem"}))  // Memory initialization
+	// BlocksHits(
+	// 	.clk(clk), 							   	   // Rising edge of the 100 MHz clk
+	// 	.addr(blockAddr),					       // Address of current block
+	// 	.dataOut(blockHits),				       // Remaining hits at current block
+	// 	.wEn(1'b0)); 						       
 
 	// Color Palette to Map Color Address to 12-Bit Color
 	wire[BITS_PER_COLOR - 1: 0] colorData; // 12-bit color data at current pixel
@@ -105,7 +105,7 @@ module VGAController(
 	wire[BITS_PER_BLOCK - 1: 0] blockHits; 
 	wire wEnHits;
 
-	assign blockAddr = $floor(y/40)*16 + $floor(x/40);
+	assign blockAddr = 7'b1;
 
 	// Assign to output color from register if active
 	wire[BITS_PER_COLOR-1:0] colorOut, blockColor, paddleColor, RED, GREEN, BLUE, WHITE; 			  
@@ -113,11 +113,13 @@ module VGAController(
 
 	reg [9:0] paddle_x;
 	reg [8:0] paddle_y;
+	reg [80:0] blockHits;
 	
 	initial begin
 	   paddle_x = 10'd300;
 	   paddle_y = 9'd440;
-	   #80;
+	   blockHits = 80'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
+	   #20;
 	   $finish;
 	end
 	
@@ -129,6 +131,14 @@ module VGAController(
 	   if (paddle_x < 600 & right) begin
 	       paddle_x <= paddle_x + 10'd3;
 	   end
+
+	   if (reference_y > 0 & up) begin
+	       paddle_y <= paddle_y - 9'b1;
+	   end
+	   
+	   if (reference_y < 475 & down) begin
+	       paddle_y <= paddle_y + 9'b1;
+	   end
 	end
 
     assign RED = 12'b1111_0000_0000; 
@@ -137,13 +147,13 @@ module VGAController(
 	assign WHTIE =12'b1111_1111_1111;	 
 	assign colorOut = active ? colorData : 12'd0; // When not active, output black
 	
-	assign isBlock = (y <= 160) && (blockHits > 4'b0);
+	assign isBlock = (y <= 160) && (blockHits[blockAddr] > 1'b0);
 	assign isBlockEdge = isBlock && (y % 40 == 0 || x % 40 == 0);
 	assign blockColor = isBlockEdge ? WHITE : RED;
 	
 	assign paddleColor = isPaddle ? BLUE : blockColor;
 
-	assign isPaddle = ((x >= paddle_x) & (x <= paddle_x + 40)) & ((y >= paddle_y) & (y <= paddle_y + 10));
+	assign isPaddle = ((x >= paddle_x) & (x <= paddle_x + 5)) & ((y >= paddle_y) & (y <= paddle_y + 5));
 
 
 	// Quickly assign the output colors to their channels using concatenation
