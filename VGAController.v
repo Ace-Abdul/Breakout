@@ -126,15 +126,15 @@ module VGAController(
 	end
 	integer xp,yp;
     always @(posedge screenEnd) begin
-	   if (paddle_x > 3 & left) begin
+	   if (paddle_x > 2 & left) begin
 	       paddle_x <= paddle_x - 10'd3;
 	   end
 	   
-	   if (paddle_x < 642 & right) begin
+	   if (paddle_x < 633 & right) begin
 	       paddle_x <= paddle_x + 10'd3;
 	   end
 
-	   if (paddle_y > 0 & up) begin
+	   if (paddle_y > 7 & up) begin
 	       paddle_y <= paddle_y - 9'd3;
 	   end
 	   
@@ -143,12 +143,16 @@ module VGAController(
 
 	   end
 
-	   if(paddle_y <=160) begin
-			for(xp=paddle_x; xp<6; xp=i+1)begin
-			  for(yp=paddle_y; yp<6; yp=i+1) begin
-				blockHits [(yp/40)*16 + (xp/40) ] <= 1'b0;
-			  end
-			end
+	   if(paddle_y <=160 & (left | right | up | down)) begin
+	       blockHits [ (paddle_y/40)*16 + (paddle_x/40) ] <= 1'b0;
+	       blockHits [((paddle_y+5)/40)*16 + (paddle_x/40) ] <= 1'b0;
+	       blockHits [(paddle_y/40)*16 + (paddle_x+5)/40 ] <= 1'b0;
+	       blockHits [((paddle_y+5)/40)*16 + ((paddle_x+5)/40) ] <= 1'b0;
+//	       for(yp=paddle_y; yp<6; yp=yp+1) begin
+//		      for(xp=paddle_x; xp<6; xp=xp+1)begin
+//				blockHits [(yp/40)*16 + (xp/40) ] <= 1'b0;
+//			  end
+//			end
 	   end
 	end
 
