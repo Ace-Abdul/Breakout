@@ -105,7 +105,7 @@ module VGAController(
 	wire[BITS_PER_BLOCK - 1: 0] blockHits; 
 	wire wEnHits;
 
-	assign blockAddr = 7'b1;
+	assign blockAddr = (y/40)*16 + (x/40);
 
 	// Assign to output color from register if active
 	wire[BITS_PER_COLOR-1:0] colorOut, blockColor, paddleColor, RED, GREEN, BLUE, WHITE; 			  

@@ -102,42 +102,53 @@ module VGAController(
 	wire[BITS_PER_COLOR - 1: 0] colorData; // 12-bit color data at current pixel
 
 	wire[BLOCK_ADDRESS_WIDTH-1:0] blockAddr; 	 // Block address 
-	wire[BITS_PER_BLOCK - 1: 0] blockHits; 
+	//wire[BITS_PER_BLOCK - 1: 0] blockHits; 
 	wire wEnHits;
 
-	assign blockAddr = 7'b1;
+	assign blockAddr = (y/40)*16 + (x/40);
 
 	// Assign to output color from register if active
 	wire[BITS_PER_COLOR-1:0] colorOut, blockColor, paddleColor, RED, GREEN, BLUE, WHITE; 			  
 	wire isBlock, isEdge, isPaddle;
+	
 
 	reg [9:0] paddle_x;
 	reg [8:0] paddle_y;
-	reg [80:0] blockHits;
+	reg [63:0] blockHits;
 	
 	initial begin
 	   paddle_x = 10'd300;
 	   paddle_y = 9'd440;
-	   blockHits = 80'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
+	//    blockHits = 80'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
+	   blockHits = 64'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
 	   #20;
 	   $finish;
 	end
-	
+	integer xp,yp;
     always @(posedge screenEnd) begin
-	   if (paddle_x > 0 & left) begin
+	   if (paddle_x > 3 & left) begin
 	       paddle_x <= paddle_x - 10'd3;
 	   end
 	   
-	   if (paddle_x < 600 & right) begin
+	   if (paddle_x < 642 & right) begin
 	       paddle_x <= paddle_x + 10'd3;
 	   end
 
-	   if (reference_y > 0 & up) begin
-	       paddle_y <= paddle_y - 9'b1;
+	   if (paddle_y > 0 & up) begin
+	       paddle_y <= paddle_y - 9'd3;
 	   end
 	   
-	   if (reference_y < 475 & down) begin
-	       paddle_y <= paddle_y + 9'b1;
+	   if (paddle_y < 472 & down) begin
+	       paddle_y <= paddle_y + 9'd3;
+
+	   end
+
+	   if(paddle_y <=160) begin
+			for(xp=paddle_x; xp<6; xp=i+1)begin
+			  for(yp=paddle_y; yp<6; yp=i+1) begin
+				blockHits [(yp/40)*16 + (xp/40) ] <= 1'b0;
+			  end
+			end
 	   end
 	end
 
@@ -147,7 +158,7 @@ module VGAController(
 	assign WHTIE =12'b1111_1111_1111;	 
 	assign colorOut = active ? colorData : 12'd0; // When not active, output black
 	
-	assign isBlock = (y <= 160) && (blockHits[blockAddr] > 1'b0);
+	assign isBlock = (y <= 160) && (blockHits[blockAddr]);
 	assign isBlockEdge = isBlock && (y % 40 == 0 || x % 40 == 0);
 	assign blockColor = isBlockEdge ? WHITE : RED;
 	
