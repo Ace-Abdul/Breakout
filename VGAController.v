@@ -2,6 +2,7 @@
 module VGAController(     
 	input clk, 			// 100 MHz System Clock
 	input reset, 		// Reset Signal
+	input rst,
 	input up,
 	input left,
 	input down,
@@ -119,7 +120,7 @@ module VGAController(
 	initial begin
 	   paddle_x = 10'd300;
 	   paddle_y = 9'd440;
-	//    blockHits = 80'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
+//     blockHits = 80'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
 	   blockHits = 64'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
 	   #20;
 	   $finish;
@@ -143,7 +144,7 @@ module VGAController(
 
 	   end
 
-	   if(paddle_y <=160 & (left | right | up | down)) begin
+	   if(paddle_y <=160) begin
 	       blockHits [ (paddle_y/40)*16 + (paddle_x/40) ] <= 1'b0;
 	       blockHits [((paddle_y+5)/40)*16 + (paddle_x/40) ] <= 1'b0;
 	       blockHits [(paddle_y/40)*16 + (paddle_x+5)/40 ] <= 1'b0;
@@ -153,6 +154,9 @@ module VGAController(
 //				blockHits [(yp/40)*16 + (xp/40) ] <= 1'b0;
 //			  end
 //			end
+	   end
+	   if (rst) begin
+		 blockHits = 64'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
 	   end
 	end
 
