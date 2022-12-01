@@ -2,7 +2,7 @@
 module VGAController(     
 	input clk, 			// 100 MHz System Clock
 	input reset, 		// Reset Signal
-	input rst,
+//	input rst,
 	input up,
 	input left,
 	input down,
@@ -16,7 +16,7 @@ module VGAController(
 	inout ps2_data);
 	
 	// Lab Memory Files Location
-	localparam FILES_PATH = "/mem/";
+	localparam FILES_PATH = "C:\Users\aka40\Documents\Breakout-main\Breakout-main\mem";
 
 	// Clock divider 100 MHz -> 25 MHz
 	wire clk25; // 25MHz clock
@@ -110,7 +110,7 @@ module VGAController(
 
 	// Assign to output color from register if active
 	wire[BITS_PER_COLOR-1:0] colorOut, blockColor, paddleColor, RED, GREEN, BLUE, WHITE; 			  
-	wire isBlock, isEdge, isPaddle;
+	wire isBlock, isEdge, isPaddle, contact;
 	
 
 	reg [9:0] paddle_x;
@@ -127,6 +127,10 @@ module VGAController(
 	end
 	integer xp,yp;
     always @(posedge screenEnd) begin
+//       if(up | left | down | right)begin
+//        assign contact = 1'b0;
+//       end
+       
 	   if (paddle_x > 2 & left) begin
 	       paddle_x <= paddle_x - 10'd3;
 	   end
@@ -155,10 +159,14 @@ module VGAController(
 //			  end
 //			end
 	   end
-	   if (rst) begin
+	   if (reset) begin
 		 blockHits = 64'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
 	   end
+	   position of ball, 
+	   
+	   
 	end
+	assign contact =  paddle_y <=160 && (blockHits [(paddle_y/40)*16 + (paddle_x/40)] || blockHits [((paddle_y+5)/40)*16+((paddle_x+5)/40)]  || blockHits [(paddle_y/40)*16 + (paddle_x+5)/40 ]  || blockHits [((paddle_y+5)/40)*16 + ((paddle_x+5)/40) ]);
 
     assign RED = 12'b1111_0000_0000; 
 	assign GREEN = 12'b0000_1111_0000; 
@@ -173,6 +181,7 @@ module VGAController(
 	assign paddleColor = isPaddle ? BLUE : blockColor;
 
 	assign isPaddle = ((x >= paddle_x) & (x <= paddle_x + 5)) & ((y >= paddle_y) & (y <= paddle_y + 5));
+	wrapper(paddle_x, paddle_y, contact, active)
 
 
 	// Quickly assign the output colors to their channels using concatenation
