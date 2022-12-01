@@ -2,7 +2,7 @@
 module VGAController(     
 	input clk, 			// 100 MHz System Clock
 	input reset, 		// Reset Signal
-//	input rst,
+//	input rset,
 	input up,
 	input left,
 	input down,
@@ -16,8 +16,8 @@ module VGAController(
 	output[3:0] VGA_B,  // Blue Signal Bits
 	output isActive,
 	output isContact,
-	output [31:0] px,	// Paddle x-coordinate
-	output [31:0] py,	// Paddle y-coordinate
+	output [9:0] px,	// Paddle x-coordinate
+	output [8:0] py,	// Paddle y-coordinate
 	inout ps2_clk,
 	inout ps2_data);
 	
@@ -157,7 +157,7 @@ module VGAController(
 	//    if (paddle_y < 472 & down) begin
 	//        paddle_y <= paddle_y + 9'd3;
 
-	   end
+	   //end
 
 	   if(ball_y[8:0]  <=160) begin
 	       blockHits [ (ball_y[8:0] /40)*16 + (ball_x[9:0] /40) ] <= 1'b0;
@@ -175,7 +175,7 @@ module VGAController(
 	   end	   
 	   
 	end
-	assign contact =  ball_y[8:0]  <=160 && (blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] /40)] || blockHits [((ball_y[8:0] +5)/40)*16+((ball_x[9:0] +5)/40)]  || blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] +5)/40 ]  || blockHits [((ball_y[8:0] +5)/40)*16 + ((ball_x[9:0] +5)/40) ]);
+	assign contact =  ball_y[8:0] <=160 && (blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] /40)] || blockHits [((ball_y[8:0] +5)/40)*16+((ball_x[9:0] +5)/40)]  || blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] +5)/40 ]  || blockHits [((ball_y[8:0] +5)/40)*16 + ((ball_x[9:0] +5)/40) ]);
 
     assign RED = 12'b1111_0000_0000; 
 	assign GREEN = 12'b0000_1111_0000; 
