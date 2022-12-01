@@ -7,11 +7,17 @@ module VGAController(
 	input left,
 	input down,
 	input right,
+	input [31:0] ball_x,// Ball x-coordinate
+	input [31:0] ball_y,// Ball x-coordinate
 	output hSync, 		// H Sync Signal
 	output vSync, 		// Veritcal Sync Signal
 	output[3:0] VGA_R,  // Red Signal Bits
 	output[3:0] VGA_G,  // Green Signal Bits
 	output[3:0] VGA_B,  // Blue Signal Bits
+	output isActive,
+	output isContact,
+	output [31:0] px,	// Paddle x-coordinate
+	output [31:0] py,	// Paddle y-coordinate
 	inout ps2_clk,
 	inout ps2_data);
 	
@@ -113,10 +119,15 @@ module VGAController(
 	wire isBlock, isEdge, isPaddle, contact;
 	
 
+	
+	// reg [8:0] ball_y[8:0] ;
 	reg [9:0] paddle_x;
 	reg [8:0] paddle_y;
 	reg [63:0] blockHits;
-	
+	assign isActive = active;
+
+	assign px = {22'b0,paddle_x};
+	assign py = {23'b0,paddle_y};
 	initial begin
 	   paddle_x = 10'd300;
 	   paddle_y = 9'd440;
@@ -125,48 +136,46 @@ module VGAController(
 	   #20;
 	   $finish;
 	end
-	integer xp,yp;
+
     always @(posedge screenEnd) begin
 //       if(up | left | down | right)begin
 //        assign contact = 1'b0;
 //       end
        
-	   if (paddle_x > 2 & left) begin
+	   if (paddle_x > 0 & left) begin
 	       paddle_x <= paddle_x - 10'd3;
 	   end
 	   
-	   if (paddle_x < 633 & right) begin
+	   if (paddle_x < 600 & right) begin
 	       paddle_x <= paddle_x + 10'd3;
 	   end
 
-	   if (paddle_y > 7 & up) begin
-	       paddle_y <= paddle_y - 9'd3;
-	   end
+	//    if (paddle_y > 7 & up) begin
+	//        paddle_y <= paddle_y - 9'd3;
+	//    end
 	   
-	   if (paddle_y < 472 & down) begin
-	       paddle_y <= paddle_y + 9'd3;
+	//    if (paddle_y < 472 & down) begin
+	//        paddle_y <= paddle_y + 9'd3;
 
 	   end
 
-	   if(paddle_y <=160) begin
-	       blockHits [ (paddle_y/40)*16 + (paddle_x/40) ] <= 1'b0;
-	       blockHits [((paddle_y+5)/40)*16 + (paddle_x/40) ] <= 1'b0;
-	       blockHits [(paddle_y/40)*16 + (paddle_x+5)/40 ] <= 1'b0;
-	       blockHits [((paddle_y+5)/40)*16 + ((paddle_x+5)/40) ] <= 1'b0;
-//	       for(yp=paddle_y; yp<6; yp=yp+1) begin
-//		      for(xp=paddle_x; xp<6; xp=xp+1)begin
+	   if(ball_y[8:0]  <=160) begin
+	       blockHits [ (ball_y[8:0] /40)*16 + (ball_x[9:0] /40) ] <= 1'b0;
+	       blockHits [((ball_y[8:0] +5)/40)*16 + (ball_x[9:0] /40) ] <= 1'b0;
+	       blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] +5)/40 ] <= 1'b0;
+	       blockHits [((ball_y[8:0] +5)/40)*16 + ((ball_x[9:0] +5)/40) ] <= 1'b0;
+//	       for(yp=ball_y[8:0] ; yp<6; yp=yp+1) begin
+//		      for(xp=ball_x[9:0] ; xp<6; xp=xp+1)begin
 //				blockHits [(yp/40)*16 + (xp/40) ] <= 1'b0;
 //			  end
 //			end
 	   end
 	   if (reset) begin
 		 blockHits = 64'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
-	   end
-	   position of ball, 
-	   
+	   end	   
 	   
 	end
-	assign contact =  paddle_y <=160 && (blockHits [(paddle_y/40)*16 + (paddle_x/40)] || blockHits [((paddle_y+5)/40)*16+((paddle_x+5)/40)]  || blockHits [(paddle_y/40)*16 + (paddle_x+5)/40 ]  || blockHits [((paddle_y+5)/40)*16 + ((paddle_x+5)/40) ]);
+	assign contact =  ball_y[8:0]  <=160 && (blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] /40)] || blockHits [((ball_y[8:0] +5)/40)*16+((ball_x[9:0] +5)/40)]  || blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] +5)/40 ]  || blockHits [((ball_y[8:0] +5)/40)*16 + ((ball_x[9:0] +5)/40) ]);
 
     assign RED = 12'b1111_0000_0000; 
 	assign GREEN = 12'b0000_1111_0000; 
@@ -180,8 +189,8 @@ module VGAController(
 	
 	assign paddleColor = isPaddle ? BLUE : blockColor;
 
-	assign isPaddle = ((x >= paddle_x) & (x <= paddle_x + 5)) & ((y >= paddle_y) & (y <= paddle_y + 5));
-	wrapper(paddle_x, paddle_y, contact, active)
+	assign isPaddle = ((x >= paddle_x) & (x <= paddle_x + 40)) & ((y >= paddle_y) & (y <= paddle_y + 10));
+	// wrapper(ball_x[9:0] , ball_y[8:0] , contact, active)
 
 
 	// Quickly assign the output colors to their channels using concatenation
