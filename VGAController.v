@@ -1,8 +1,7 @@
 `timescale 1 ns/ 100 ps
-module VGAController(     
+module VGAController(
 	input clk, 			// 100 MHz System Clock
 	input reset, 		// Reset Signal
-//	input rset,
 	input up,
 	input left,
 	input down,
@@ -14,15 +13,14 @@ module VGAController(
 	output[3:0] VGA_R,  // Red Signal Bits
 	output[3:0] VGA_G,  // Green Signal Bits
 	output[3:0] VGA_B,  // Blue Signal Bits
-	output isActive,
-	output isContact,
-	output [9:0] px,	// Paddle x-coordinate
-	output [8:0] py,	// Paddle y-coordinate
-	inout ps2_clk,
-	inout ps2_data);
+	output [31:0] isActive,
+	output [31:0] isContact,
+	output [31:0] px,	// Paddle x-coordinate
+	output [31:0] py	// Paddle y-coordinate
+);
 	
 	// Lab Memory Files Location
-	localparam FILES_PATH = "C:\Users\aka40\Documents\Breakout-main\Breakout-main\mem";
+	localparam FILES_PATH = "C:/Users/mrc76/Desktop/Ece350/Processor/mem/";
 
 	// Clock divider 100 MHz -> 25 MHz
 	wire clk25; // 25MHz clock
@@ -71,7 +69,7 @@ module VGAController(
 	wire[PALETTE_ADDRESS_WIDTH-1:0] colorAddr; 	 // Color address for the color palette
 	assign imgAddress = x + 640*y;				 // Address calculated coordinate
 
-	RAM #(		
+	RAM_VGA #(		
 		.DEPTH(PIXEL_COUNT), 				     // Set RAM depth to contain every pixel
 		.DATA_WIDTH(PALETTE_ADDRESS_WIDTH),      // Set data width according to the color palette
 		.ADDRESS_WIDTH(PIXEL_ADDRESS_WIDTH),     // Set address with according to the pixel count
@@ -83,7 +81,7 @@ module VGAController(
 		.dataOut(colorAddr),				 	// Color palette address
 		.wEn(1'b0)); 						 	// We're always reading
 
-	RAM #(
+	RAM_VGA #(
 		.DEPTH(PALETTE_COLOR_COUNT), 		       // Set depth to contain every color		
 		.DATA_WIDTH(BITS_PER_COLOR), 		       // Set data width according to the bits per color
 		.ADDRESS_WIDTH(PALETTE_ADDRESS_WIDTH),     // Set address width according to the color count
@@ -94,7 +92,7 @@ module VGAController(
 		.dataOut(colorData),				       // Color at current pixel
 		.wEn(1'b0)); 						       // We're always reading
 
-	// RAM #(
+	// RAM_VGA #(
 	// 	.DEPTH(BLOCK_COUNT), 		       // Set depth to contain every color		
 	// 	.DATA_WIDTH(BITS_PER_BLOCK), 		       // Set data width according to the bits per color
 	// 	.ADDRESS_WIDTH(BLOCK_ADDRESS_WIDTH),     // Set address width according to the color count
@@ -124,7 +122,7 @@ module VGAController(
 	reg [9:0] paddle_x;
 	reg [8:0] paddle_y;
 	reg [63:0] blockHits;
-	assign isActive = active;
+	assign isActive = active ? 32'b1 : 32'b0;
 
 	assign px = {22'b0,paddle_x};
 	assign py = {23'b0,paddle_y};
@@ -176,11 +174,11 @@ module VGAController(
 	   
 	end
 	assign contact =  ball_y[8:0] <=160 && (blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] /40)] || blockHits [((ball_y[8:0] +5)/40)*16+((ball_x[9:0] +5)/40)]  || blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] +5)/40 ]  || blockHits [((ball_y[8:0] +5)/40)*16 + ((ball_x[9:0] +5)/40) ]);
-
+    assign isContact = contact? 32'b1: 32'b0;
     assign RED = 12'b1111_0000_0000; 
 	assign GREEN = 12'b0000_1111_0000; 
 	assign BLUE = 12'b0000_0000_1111; 
-	assign WHTIE =12'b1111_1111_1111;	 
+	assign WHITE =12'b1111_1111_1111;	 
 	assign colorOut = active ? colorData : 12'd0; // When not active, output black
 	
 	assign isBlock = (y <= 160) && (blockHits[blockAddr]);
@@ -194,5 +192,5 @@ module VGAController(
 
 
 	// Quickly assign the output colors to their channels using concatenation
-	assign {VGA_R, VGA_G, VGA_B} = (isBlock || isPaddle) ? paddleColor : colorOut;
+	assign {VGA_R, VGA_G, VGA_B} = (isBlock || isPaddle) ? paddleColor : 12'd0;
 endmodule
