@@ -174,10 +174,10 @@ module VGAController(
 	   end	   
 	   
 	end
-	assign tcontact =  ball_y[8:0] <=160 && blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 2)/40)];
-	assign lcontact =  ball_y[8:0] <=160 && blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)];
-	assign rcontact =  ball_y[8:0] <=160 && blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 5)/40)];
-	assign bcontact =  ball_y[8:0] <=160 && blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 2)/40)];
+	assign tcontact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 1)/40)] || blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 2)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 3)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 4)/40)]) ;
+	assign lcontact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0])/40)]);
+	assign rcontact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] + 5)/40)]);
+	assign bcontact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 1)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 2)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 3)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 4)/40)]);
 
 	assign contact =  ball_y[8:0] <=160 && (blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] /40)] || blockHits [((ball_y[8:0] +5)/40)*16+((ball_x[9:0] +5)/40)]  || blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] +5)/40 ]  || blockHits [((ball_y[8:0] +5)/40)*16 + ((ball_x[9:0] +5)/40) ]);
     assign isContact = contact ? {27'b0, tcontact, rcontact, bcontact, lcontact, contact} : 32'b0;
@@ -188,9 +188,9 @@ module VGAController(
 	assign WHITE =12'b1111_1111_1111;	 
 	assign colorOut = active ? colorData : 12'd0; // When not active, output black
 	
-	assign isBlock = (y <= 160) && (blockHits[blockAddr]);
-	assign isBlockEdge = isBlock && (y % 40 == 0 || x % 40 == 0);
-	assign blockColor = isBlockEdge ? WHITE : RED;
+	assign isBlock = (y < 160) &&  (blockHits[blockAddr]);
+	assign isBlockEdge = isBlock && (x > 0) && (y % 40 == 0 || x % 40 == 0);
+	assign blockColor = isBlockEdge ? 12'd0 : RED;
 	
 	assign paddleColor = isPaddle ? BLUE : blockColor;
 	assign notBackgroundColor = isBall ? YELLOW : paddleColor;
