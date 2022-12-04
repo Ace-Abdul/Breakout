@@ -20,7 +20,8 @@ module VGAController(
 );
 	
 	// Lab Memory Files Location
-	localparam FILES_PATH = "C:/Users/mrc76/Desktop/Ece350/Processor/mem/";
+//	localparam FILES_PATH = "C:/Users/mrc76/Desktop/Ece350/Processor/mem/";
+	localparam FILES_PATH = "C:\Users\aka40\Documents\Breakout-main\mem";
 
 	// Clock divider 100 MHz -> 25 MHz
 	wire clk25; // 25MHz clock
@@ -196,7 +197,7 @@ module VGAController(
 
 
 
-	assign isBall = ((x >= ball_x) & (x <= ball_x + 5)) & ((y >= ball_y) & (y <= ball_y + 5))
+	assign isBall = ((x >= ball_x) & (x <= ball_x + 5)) & ((y >= ball_y) & (y <= ball_y + 5));
 	assign isPaddle = ((x >= paddle_x) & (x <= paddle_x + 40)) & ((y >= paddle_y) & (y <= paddle_y + 10));
 	// wrapper(ball_x[9:0] , ball_y[8:0] , contact, active)
 
