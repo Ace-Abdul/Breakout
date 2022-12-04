@@ -113,8 +113,8 @@ module VGAController(
 	assign blockAddr = (y/40)*16 + (x/40);
 
 	// Assign to output color from register if active
-	wire[BITS_PER_COLOR-1:0] colorOut, blockColor, paddleColor, RED, GREEN, BLUE, WHITE; 			  
-	wire isBlock, isEdge, isPaddle, contact;
+	wire[BITS_PER_COLOR-1:0] colorOut, blockColor, paddleColor, RED, GREEN, BLUE, WHITE, YELLOW, notBackgroundColor; 			  
+	wire isBlock, isEdge, isPaddle, isBall, contact;
 	
 
 	
@@ -157,7 +157,7 @@ module VGAController(
 
 	   //end
 
-	   if(ball_y[8:0]  <=160) begin
+	   if(ball_y[8:0]  <= 160) begin
 	       blockHits [ (ball_y[8:0] /40)*16 + (ball_x[9:0] /40) ] <= 1'b0;
 	       blockHits [((ball_y[8:0] +5)/40)*16 + (ball_x[9:0] /40) ] <= 1'b0;
 	       blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] +5)/40 ] <= 1'b0;
@@ -173,11 +173,17 @@ module VGAController(
 	   end	   
 	   
 	end
+	assign tcontact =  ball_y[8:0] <=160 && blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 2)/40)];
+	assign lcontact =  ball_y[8:0] <=160 && blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)];
+	assign rcontact =  ball_y[8:0] <=160 && blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 5)/40)];
+	assign bcontact =  ball_y[8:0] <=160 && blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 2)/40)];
+
 	assign contact =  ball_y[8:0] <=160 && (blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] /40)] || blockHits [((ball_y[8:0] +5)/40)*16+((ball_x[9:0] +5)/40)]  || blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] +5)/40 ]  || blockHits [((ball_y[8:0] +5)/40)*16 + ((ball_x[9:0] +5)/40) ]);
-    assign isContact = contact? 32'b1: 32'b0;
+    assign isContact = contact ? {27'b0, tcontact, rcontact, bcontact, lcontact, contact} : 32'b0;
     assign RED = 12'b1111_0000_0000; 
 	assign GREEN = 12'b0000_1111_0000; 
 	assign BLUE = 12'b0000_0000_1111; 
+	assign YELLOW =12'b1111_1111_0000;	 
 	assign WHITE =12'b1111_1111_1111;	 
 	assign colorOut = active ? colorData : 12'd0; // When not active, output black
 	
@@ -186,11 +192,15 @@ module VGAController(
 	assign blockColor = isBlockEdge ? WHITE : RED;
 	
 	assign paddleColor = isPaddle ? BLUE : blockColor;
+	assign notBackgroundColor = isBall ? YELLOW : paddleColor;
 
+
+
+	assign isBall = ((x >= ball_x) & (x <= ball_x + 5)) & ((y >= ball_y) & (y <= ball_y + 5))
 	assign isPaddle = ((x >= paddle_x) & (x <= paddle_x + 40)) & ((y >= paddle_y) & (y <= paddle_y + 10));
 	// wrapper(ball_x[9:0] , ball_y[8:0] , contact, active)
 
 
 	// Quickly assign the output colors to their channels using concatenation
-	assign {VGA_R, VGA_G, VGA_B} = (isBlock || isPaddle) ? paddleColor : 12'd0;
+	assign {VGA_R, VGA_G, VGA_B} = (isBlock || isPaddle || isBall) ? notBackgroundColor : 12'd0;
 endmodule
