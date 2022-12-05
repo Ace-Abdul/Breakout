@@ -28,8 +28,8 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 	input clock, reset, up, left, down, right;
 	output [3:0] VGA_R, VGA_G, VGA_B;
 	output hSync, vSync;
-	output [7:0] AN,
-	output [6:0] SEG
+	output [7:0] AN;
+	output [6:0] SEG;
 	
 //VGA wires
 	wire [31:0] isActive,isContact;
