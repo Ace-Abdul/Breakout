@@ -115,7 +115,7 @@ module VGAController(
 
 	// Assign to output color from register if active
 	wire[BITS_PER_COLOR-1:0] colorOut, blockColor, paddleColor, RED, GREEN, BLUE, WHITE, YELLOW, notBackgroundColor; 			  
-	wire isBlock, isEdge, isPaddle, isBall, contact;
+	wire isBlock, isEdge, isPaddle, isBall, contact, pcontact, tcontact, rcontact, bcontact, lcontact;
 	
 
 	
@@ -123,7 +123,7 @@ module VGAController(
 	reg [9:0] paddle_x;
 	reg [8:0] paddle_y;
 	reg [63:0] blockHits;
-	assign isActive = active ? 32'b1 : 32'b0;
+	assign isActive = screenEnd ? 32'b1 : 32'b0;
 
 	assign px = {22'b0,paddle_x};
 	assign py = {23'b0,paddle_y};
@@ -178,9 +178,11 @@ module VGAController(
 	assign lcontact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0])/40)]);
 	assign rcontact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] + 5)/40)]);
 	assign bcontact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 1)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 2)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 3)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 4)/40)]);
+	
+	assign pcontact =  ball_x <= (paddle_x + 40) && ball_x >= paddle_x;
 
 	assign contact =  ball_y[8:0] <=160 && (blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] /40)] || blockHits [((ball_y[8:0] +5)/40)*16+((ball_x[9:0] +5)/40)]  || blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] +5)/40 ]  || blockHits [((ball_y[8:0] +5)/40)*16 + ((ball_x[9:0] +5)/40) ]);
-    assign isContact = contact ? {27'b0, tcontact, rcontact, bcontact, lcontact, contact} : 32'b0;
+    assign isContact = contact ? {26'b0, pcontact, tcontact, rcontact, bcontact, lcontact, contact} : 32'b0;
     assign RED = 12'b1111_0000_0000; 
 	assign GREEN = 12'b0000_1111_0000; 
 	assign BLUE = 12'b0000_0000_1111; 
