@@ -30,8 +30,7 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 	output hSync, vSync;
 	
 //VGA wires
-	wire [31:0] isActive;
-	wire [31:0] isContact;
+	wire [31:0] isActive,isContact;
 	wire [31:0] px;	// Paddle x-coordinate
 	wire [31:0] py;	// Paddle y-coordinate
 	wire ball_x;
@@ -46,27 +45,27 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 
 
 	// ADD YOUR MEMORY FILE HERE
-	localparam INSTR_FILE = "C:/Users/mrc76/Desktop/Ece350/Processor/Test Files/Memory Files/nop.mem";
+	localparam INSTR_FILE = "C:/Users/mrc76/Desktop/Ece350/Processor/Test Files/Assembly Files/final.mem";
 	
 	//VGA
-	VGAController bo(     
-	clock, 			// 100 MHz System Clock
-	reset, 		// Reset Signal
-	up,
-	left,
-	down,
-	right,
-	ball_x,// Ball x-coordinate
-	ball_y,// Ball y-coordinate
-	hSync, 		// H Sync Signal
-	vSync, 		// Veritcal Sync Signal
-	VGA_R,  // Red Signal Bits
-	VGA_G,  // Green Signal Bits
-	VGA_B,  // Blue Signal Bits
-	isActive,
-	isContact,
-	px,	// Paddle x-coordinate
-	py	// Paddle y-coordinate
+	VGAController bo(
+	.clk(clock),
+	.reset(reset), 		// Reset Signal
+	.up(up),
+	.left(left),
+	.down(down),
+	.right(right),
+	.ball_x(reg1),// Ball x-coordinate
+	.ball_y(reg2),// Ball y-coordinate
+	.hSync(hSync), 		// H Sync Signal
+	.vSync(vSync), 		// Veritcal Sync Signal
+	.VGA_R(VGA_R),  // Red Signal Bits
+	.VGA_G(VGA_G),  // Green Signal Bits
+	.VGA_B(VGA_B),  // Blue Signal Bits
+	.isActive(isActive),
+	.isContact(isContact),
+	.px(px),	// Paddle x-coordinate
+	.py(py)	// Paddle y-coordinate
 );
 	
 	// Main Processing Unit
@@ -94,8 +93,10 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 	regfile RegisterFile(.clock(clock), 
 		.ctrl_writeEnable(rwe), .ctrl_reset(reset), 
 		.ctrl_writeReg(rd),
-		.ctrl_readRegA(rs1), .ctrl_readRegB(rs2), .VGAready(isActive), .paddlex(px), .paddley(py), .brickimp(isContact), .topbrickimp(topbrickimp), .bottombrickimp(bottombrickimp), .leftbrickimp(leftbrickimp),
-		.data_writeReg(rData), .data_readRegA(regA), .data_readRegB(regB), .data_readReg1(reg1), .data_readReg2(reg2), .data_readReg20(reg20), .data_readReg22(reg22));
+		.ctrl_readRegA(rs1), .ctrl_readRegB(rs2),
+		.VGAready(isActive), .paddlex(px), .paddley(py), .brickimp(isContact), .topbrickimp(topbrickimp), .bottombrickimp(bottombrickimp), .leftbrickimp(leftbrickimp),
+		.data_writeReg(rData), .data_readRegA(regA), .data_readRegB(regB),
+		.reg1(reg1), .reg2(reg2), .reg20(reg20), .reg22(reg22));
 						
 	// Processor Memory (RAM)
 	RAM ProcMem(.clk(clock), 
