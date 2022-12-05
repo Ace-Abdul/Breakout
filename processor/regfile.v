@@ -1,48 +1,74 @@
-module regfile (
-	clock,
-	ctrl_writeEnable, ctrl_reset, ctrl_writeReg,
-	ctrl_readRegA, ctrl_readRegB, data_writeReg, VGAready, paddlex, paddley, brickimp, topbrickimp, bottombrickimp, leftbrickimp,
-	data_readRegA, data_readRegB, data_readReg1, data_readReg2, data_readReg20, data_readReg22
-);
-
+module regfile(
+	clock, ctrl_writeEnable, ctrl_reset, ctrl_writeReg,
+	ctrl_readRegA, ctrl_readRegB, data_writeReg, data_readRegA,
+	data_readRegB, reg1, reg2, reg20, reg22, VGAready, paddlex, paddley, brickimp, topbrickimp, bottombrickimp, leftbrickimp);
+	
 	input clock, ctrl_writeEnable, ctrl_reset;
 	input [4:0] ctrl_writeReg, ctrl_readRegA, ctrl_readRegB;
 	input [31:0] data_writeReg, VGAready, paddlex, paddley, brickimp, topbrickimp, bottombrickimp, leftbrickimp;
+	output [31:0] data_readRegA, data_readRegB, reg1, reg2, reg20, reg22;
 
-	wire[31:0] which_reg_write, which_reg_read1, which_reg_read2, data_readRegAint, data_readRegBint, reg_read1, reg_read2, reg_read20, reg_read22, data_readRegAint2, data_readRegAint3, data_readRegAint4, data_readRegAint5, data_readRegAint6, data_readRegAint7, data_readRegBint2, data_readRegBint3, data_readRegBint4, data_readRegBint5, data_readRegBint6, data_readRegBint7;
+    wire is_in1, is_vga1, is_px1, is_py1, is_bi1, is_tbi1, is_bbi1, is_lbi1, is_in2, is_vga2, is_px2, is_py2, is_bi2, is_tbi2, is_bbi2, is_lbi2;
+    wire [31:0] data_readRegAint, data_readRegAint2, data_readRegAint3, data_readRegAint4, data_readRegAint5, data_readRegAint6, data_readRegBint, data_readRegBint2, data_readRegBint3, data_readRegBint4, data_readRegBint5, data_readRegBint6;
+    
+	reg[31:0] registers[31:0];
 
-	output [31:0] data_readRegA, data_readRegB, data_readReg1, data_readReg2, data_readReg20, data_readReg22;
+	integer count;
+	initial begin
+		for (count=0; count<32; count=count+1)
+			registers[count] <= 0;
+	end
 
-	decoder32 write_decode(which_reg_write, ctrl_writeReg, ctrl_writeEnable);
-	decoder32 read_decode_1(which_reg_read1, ctrl_readRegA, 1'b1);
-	decoder32 read_decode_2(which_reg_read2, ctrl_readRegB, 1'b1);
-	assign reg_read1 = 32'b00000000000000000000000000000010;
-	assign reg_read2 = 32'b00000000000000000000000000000100;
-	assign reg_read20 = 32'b00000000000100000000000000000000;
-	assign reg_read22 = 32'b00000000010000000000000000000000;
-
-	genvar j;
-	generate
-		for (j=1; j<32; j=j+1) begin: loop1
-			single_register write_and_read_regs(.in(data_writeReg), .clk(clock), .reset(ctrl_reset), .in_enable(which_reg_write[j]), .out_enableA(which_reg_read1[j]), .out_enableB(which_reg_read2[j]), .out_enable1(reg_read1[j]), .out_enable2(reg_read2[j]), .out_enable20(reg_read20[j]), .out_enable22(reg_read22[j]), .outA(data_readRegAint), .outB(data_readRegBint), .out1(data_readReg1), .out2(data_readReg2), .out20(data_readReg20), .out22(data_readReg22));
-		end
-	endgenerate
-	assign data_readRegAint2 = (ctrl_readRegA == 11) ? VGAready : data_readRegAint;
-	assign data_readRegAint3 = (ctrl_readRegA == 12) ? paddlex : data_readRegAint2;
-	assign data_readRegAint4 = (ctrl_readRegA == 13) ? paddley : data_readRegAint3;
-	assign data_readRegAint5 = (ctrl_readRegA == 14) ? brickimp : data_readRegAint4;
-	assign data_readRegAint6 = (ctrl_readRegA == 15) ? topbrickimp : data_readRegAint5;
-	assign data_readRegAint7 = (ctrl_readRegA == 16) ? bottombrickimp : data_readRegAint6;
-	assign data_readRegA = (ctrl_readRegA == 17) ? leftbrickimp : data_readRegAint7;
+	integer i;
+	always @(posedge clock or posedge ctrl_reset)
+	begin
+		if(ctrl_reset)
+			begin
+				for(i = 0; i < 32; i = i + 1)
+					begin
+						registers[i] <= 32'd0;
+					end
+			end
+		else
+			if(ctrl_writeEnable && ctrl_writeReg != 5'd0)
+				registers[ctrl_writeReg] <= data_writeReg;		
+	end
+	assign is_vga1 = (ctrl_readRegA == 11 ) ? 1'b1: 1'b0;
+	assign is_px1 = (ctrl_readRegA == 12 ) ? 1'b1: 1'b0;
+	assign is_py1 = (ctrl_readRegA == 13 ) ? 1'b1: 1'b0;
+	assign is_bi1 = (ctrl_readRegA == 14 ) ? 1'b1: 1'b0;
+	assign is_tbi1 = (ctrl_readRegA == 15 ) ? 1'b1: 1'b0;
+	assign is_bbi1 = (ctrl_readRegA == 16 ) ? 1'b1: 1'b0;
+	assign is_lbi1 = (ctrl_readRegA == 17 ) ? 1'b1: 1'b0;
+	or get_is_in1(is_in1, is_vga1, is_px1, is_py1, is_bi1, is_tbi1, is_bbi1, is_lbi1);
+    assign data_readRegAint = is_in1 ? leftbrickimp : registers[ctrl_readRegA];
+    assign data_readRegAint2 = is_vga1 ? VGAready : data_readRegAint;
+    assign data_readRegAint3 = is_px1 ? paddlex : data_readRegAint2;
+    assign data_readRegAint4 = is_py1 ? paddley : data_readRegAint3;
+    assign data_readRegAint5 = is_bi1 ? brickimp : data_readRegAint4;
+    assign data_readRegAint6 = is_tbi1 ? topbrickimp : data_readRegAint5;
+    assign data_readRegA = is_bbi1 ? bottombrickimp : data_readRegAint6;
+    
+    assign is_vga2 = (ctrl_readRegB == 11 ) ? 1'b1: 1'b0;
+	assign is_px2 = (ctrl_readRegB == 12 ) ? 1'b1: 1'b0;
+	assign is_py2 = (ctrl_readRegB == 13 ) ? 1'b1: 1'b0;
+	assign is_bi2 = (ctrl_readRegB == 14 ) ? 1'b1: 1'b0;
+	assign is_tbi2 = (ctrl_readRegB == 15 ) ? 1'b1: 1'b0;
+	assign is_bbi2 = (ctrl_readRegB == 16 ) ? 1'b1: 1'b0;
+	assign is_lbi2 = (ctrl_readRegB == 17 ) ? 1'b1: 1'b0;
+	or get_is_in2(is_in2, is_vga2, is_px2, is_py2, is_bi2, is_tbi2, is_bbi2, is_lbi2);
+    assign data_readRegBint = is_in2 ? leftbrickimp : registers[ctrl_readRegB];
+    assign data_readRegBint2 = is_vga2 ? VGAready : data_readRegBint;
+    assign data_readRegBint3 = is_px2 ? paddlex : data_readRegBint2;
+    assign data_readRegBint4 = is_py2 ? paddley : data_readRegBint3;
+    assign data_readRegBint5 = is_bi2 ? brickimp : data_readRegBint4;
+    assign data_readRegBint6 = is_tbi2 ? topbrickimp : data_readRegBint5;
+    assign data_readRegB = is_bbi2 ? bottombrickimp : data_readRegBint6;
 	
-	assign data_readRegBint2 = (ctrl_readRegB == 11) ? VGAready : data_readRegBint;
-	assign data_readRegBint3 = (ctrl_readRegB == 12) ? paddlex : data_readRegBint2;
-	assign data_readRegBint4 = (ctrl_readRegB == 13) ? paddley : data_readRegBint3;
-	assign data_readRegBint5 = (ctrl_readRegB == 14) ? brickimp : data_readRegBint4;
-	assign data_readRegBint6 = (ctrl_readRegB == 15) ? topbrickimp : data_readRegBint5;
-	assign data_readRegBint7 = (ctrl_readRegB == 16) ? bottombrickimp : data_readRegBint6;
-	assign data_readRegB = (ctrl_readRegB == 17) ? leftbrickimp : data_readRegBint7;
-	
-	reg0 read_0(which_reg_read1[0], which_reg_read2[0], data_readRegA, data_readRegB);
 
+	assign reg1 = registers[1];
+	assign reg2 = registers[2];
+	assign reg20 = registers[20];
+	assign reg22 = registers[22];
+	
 endmodule
