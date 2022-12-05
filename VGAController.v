@@ -6,6 +6,7 @@ module VGAController(
 	input left,
 	input down,
 	input right,
+	input [31:0] score,
 	input [31:0] ball_x,// Ball x-coordinate
 	input [31:0] ball_y,// Ball x-coordinate
 	output hSync, 		// H Sync Signal
@@ -16,7 +17,9 @@ module VGAController(
 	output [31:0] isActive,
 	output [31:0] isContact,
 	output [31:0] px,	// Paddle x-coordinate
-	output [31:0] py	// Paddle y-coordinate
+	output [31:0] py,	// Paddle y-coordinate
+	output [7:0] AN,
+	output reg [6:0] SEG
 );
 	
 	// Lab Memory Files Location
@@ -171,7 +174,21 @@ module VGAController(
 	   end
 	   if (reset) begin
 		 blockHits = 64'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
-	   end	   
+	   end
+	   case(score % 10)
+	   0: SEG = 7'b0000001;
+	   1: SEG = 7'b1001111;
+	   2: SEG = 7'b0010010;
+	   3: SEG = 7'b0000110;
+	   4: SEG = 7'b1001100;
+	   5: SEG = 7'b0100100;
+	   6: SEG = 7'b0100000;
+	   7: SEG = 7'b0001111;
+	   8: SEG = 7'b0000000;
+	   9: SEG = 7'b0000100;
+	   default: SEG = 7'b0000001;
+
+	   endcase	   
 	   
 	end
 	assign tcontact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 1)/40)] || blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 2)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 3)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 4)/40)]) ;

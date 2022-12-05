@@ -28,6 +28,8 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 	input clock, reset, up, left, down, right;
 	output [3:0] VGA_R, VGA_G, VGA_B;
 	output hSync, vSync;
+	output [7:0] AN,
+	output [6:0] SEG
 	
 //VGA wires
 	wire [31:0] isActive,isContact;
@@ -39,22 +41,24 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 //Processor wires
 	wire mwe, rwe;
 	wire[4:0] rd, rs1, rs2;
-	wire[31:0] instAddr, instData, 
+	wire[31:0] instAddr, instData, score, 
 		rData, regA, regB, reg1, reg2, reg20, reg22, VGAReady, paddlex, paddley, brickimp, topbrickimp, bottombrickimp, leftbrickimp, rightbrickimp,
 		memAddr, memDataIn, memDataOut;
 
 
 	// ADD YOUR MEMORY FILE HERE
 	localparam INSTR_FILE = "C:/Users/mrc76/Desktop/Ece350/Processor/Test Files/Assembly Files/final.mem";
-	
+	assign score = 64'd8;
+	assign AN = 8'b1111_1110;
 	//VGA
-	VGAController bo(
+	VGAController breakout(
 	.clk(clock),
 	.reset(reset), 		// Reset Signal
 	.up(up),
 	.left(left),
 	.down(down),
 	.right(right),
+	.score(score),
 	.ball_x(reg1),// Ball x-coordinate
 	.ball_y(reg2),// Ball y-coordinate
 	.hSync(hSync), 		// H Sync Signal
@@ -65,7 +69,9 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 	.isActive(isActive),
 	.isContact(isContact),
 	.px(px),	// Paddle x-coordinate
-	.py(py)	// Paddle y-coordinate
+	.py(py),	// Paddle y-coordinate
+	.AN(AN),	// Paddle y-coordinate
+	.SEG(SEG)
 );
 	
 	// Main Processing Unit
