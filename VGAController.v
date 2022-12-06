@@ -6,25 +6,22 @@ module VGAController(
 	input left,
 	input down,
 	input right,
-	input [31:0] score,
 	input [31:0] ball_x,// Ball x-coordinate
-	input [31:0] ball_y,// Ball x-coordinate
+	input [31:0] ball_y,// Ball y-coordinate
 	output hSync, 		// H Sync Signal
 	output vSync, 		// Veritcal Sync Signal
 	output[3:0] VGA_R,  // Red Signal Bits
 	output[3:0] VGA_G,  // Green Signal Bits
 	output[3:0] VGA_B,  // Blue Signal Bits
 	output [31:0] isActive,
-	output [31:0] isContact,
+	output [31:0] isContact, isTContact, isBContact, isLContact,
 	output [31:0] px,	// Paddle x-coordinate
-	output [31:0] py,	// Paddle y-coordinate
-	output [7:0] AN,
-	output reg [6:0] SEG
+	output [31:0] py	// Paddle y-coordinate
 );
 	
 	// Lab Memory Files Location
-//	localparam FILES_PATH = "C:/Users/mrc76/Desktop/Ece350/Processor/mem/";
-	localparam FILES_PATH = "C:\Users\aka40\Documents\Breakout-main\mem";
+	localparam FILES_PATH = "C:/Users/mrc76/Desktop/Ece350/Processor/mem/";
+//	localparam FILES_PATH = "C:\Users\aka40\Documents\Breakout-main\mem";
 
 	// Clock divider 100 MHz -> 25 MHz
 	wire clk25; // 25MHz clock
@@ -118,7 +115,7 @@ module VGAController(
 
 	// Assign to output color from register if active
 	wire[BITS_PER_COLOR-1:0] colorOut, blockColor, paddleColor, RED, GREEN, BLUE, WHITE, YELLOW, notBackgroundColor; 			  
-	wire isBlock, isEdge, isPaddle, isBall, contact, pcontact, tcontact, rcontact, bcontact, lcontact;
+	wire isBlock, isEdge, isPaddle, isBall, contact;
 	
 
 	
@@ -158,7 +155,9 @@ module VGAController(
 	   
 	//    if (paddle_y < 472 & down) begin
 	//        paddle_y <= paddle_y + 9'd3;
-
+	   if (reset) begin
+		 blockHits = 64'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
+	   end
 	   //end
 
 	   if(ball_y[8:0]  <= 160) begin
@@ -170,36 +169,22 @@ module VGAController(
 //		      for(xp=ball_x[9:0] ; xp<6; xp=xp+1)begin
 //				blockHits [(yp/40)*16 + (xp/40) ] <= 1'b0;
 //			  end
-//			end
+//		end
 	   end
-	   if (reset) begin
-		 blockHits = 64'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
-	   end
-	   case(score % 10)
-	   0: SEG = 7'b0000001;
-	   1: SEG = 7'b1001111;
-	   2: SEG = 7'b0010010;
-	   3: SEG = 7'b0000110;
-	   4: SEG = 7'b1001100;
-	   5: SEG = 7'b0100100;
-	   6: SEG = 7'b0100000;
-	   7: SEG = 7'b0001111;
-	   8: SEG = 7'b0000000;
-	   9: SEG = 7'b0000100;
-	   default: SEG = 7'b0000001;
-
-	   endcase	   
+	   	   
 	   
 	end
 	assign tcontact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 1)/40)] || blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 2)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 3)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 4)/40)]) ;
 	assign lcontact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0])/40)]);
 	assign rcontact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] + 5)/40)]);
 	assign bcontact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 1)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 2)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 3)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 4)/40)]);
-	
-	assign pcontact =  ball_x <= (paddle_x + 40) && ball_x >= paddle_x;
 
 	assign contact =  ball_y[8:0] <=160 && (blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] /40)] || blockHits [((ball_y[8:0] +5)/40)*16+((ball_x[9:0] +5)/40)]  || blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] +5)/40 ]  || blockHits [((ball_y[8:0] +5)/40)*16 + ((ball_x[9:0] +5)/40) ]);
-    assign isContact = contact ? {26'b0, pcontact, tcontact, rcontact, bcontact, lcontact, contact} : 32'b0;
+
+    assign isContact = contact ? 32'b1 : 32'b0;
+    assign isTContact = tcontact ? 32'b1 : 32'b0;
+    assign isBContact = bcontact ? 32'b1 : 32'b0;
+    assign isLContact = lcontact ? 32'b1 : 32'b0;
     assign RED = 12'b1111_0000_0000; 
 	assign GREEN = 12'b0000_1111_0000; 
 	assign BLUE = 12'b0000_0000_1111; 
