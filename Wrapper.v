@@ -46,8 +46,9 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 
 	// ADD YOUR MEMORY FILE HERE
 	localparam INSTR_FILE = "C:/Users/mrc76/Desktop/Ece350/Processor/Test Files/Assembly Files/final.mem";
-	assign score = 64'd8;
-	
+	// localparam INSTR_FILE = "C:/Users/mrc76/Desktop/Ece350/Processor/Test Files/Assembly Files/final.mem";
+	assign score = 64'd13;
+
 	//VGA
 	VGAController breakout(
 	.clk(clock),
@@ -68,15 +69,14 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 	.isContact(isContact),
 	.px(px),	// Paddle x-coordinate
 	.py(py)	// Paddle y-coordinate
-	
 );
 	
 	// Main Processing Unit
 	processor CPU(.clock(clock), .reset(reset), 
-								
+			
 		// ROM
 		.address_imem(instAddr), .q_imem(instData),
-									
+					
 		// Regfile
 		.ctrl_writeEnable(rwe),     .ctrl_writeReg(rd),
 		.ctrl_readRegA(rs1),     .ctrl_readRegB(rs2), 
@@ -108,33 +108,29 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 		.dataIn(memDataIn), 
 		.dataOut(memDataOut));
 
+	always @(*) begin
+		AN<= 8'b1111_1110;
 
-	always @(isActive[0]) begin
+		case(score % 10)
+		0: SEG = 7'b0000001;
+		1: SEG = 7'b1001111;
+		2: SEG = 7'b0010010;
+		3: SEG = 7'b0000110;
+		4: SEG = 7'b1001100;
+		5: SEG = 7'b0100100;
+		6: SEG = 7'b0100000;
+		7: SEG = 7'b0001111;
+		8: SEG = 7'b0000000;
+		9: SEG = 7'b0000100;
+		default: SEG = 7'b0000001;
+		endcase
+
 		if(score>10)begin
-		  	AN<= 8'b1111_1110;
+			#1000000
 
-			case(score % 10)
-
-			0: SEG = 7'b0000001;
-			1: SEG = 7'b1001111;
-			2: SEG = 7'b0010010;
-			3: SEG = 7'b0000110;
-			4: SEG = 7'b1001100;
-			5: SEG = 7'b0100100;
-			6: SEG = 7'b0100000;
-			7: SEG = 7'b0001111;
-			8: SEG = 7'b0000000;
-			9: SEG = 7'b0000100;
-			default: SEG = 7'b0000001;
-
-			endcase
-
-			#100
-
-			AN<= 8'b1111_1101;
+			AN[1]<= 0;
 
 			case(score / 10)
-
 			0: SEG = 7'b0000001;
 			1: SEG = 7'b1001111;
 			2: SEG = 7'b0010010;
@@ -146,15 +142,8 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 			8: SEG = 7'b0000000;
 			9: SEG = 7'b0000100;
 			default: SEG = 7'b0000001;
-
 			endcase
-
-
 		end
-
-
-
-
 	end
 
 endmodule
