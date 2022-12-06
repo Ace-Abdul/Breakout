@@ -24,7 +24,7 @@
  *
  **/
 
-module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync, vSync);
+module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync, vSync, AN, SEG);
 	input clock, reset, up, left, down, right;
 	output [3:0] VGA_R, VGA_G, VGA_B;
 	output hSync, vSync;
@@ -49,7 +49,7 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 	// ADD YOUR MEMORY FILE HERE
 	localparam INSTR_FILE = "C:/Users/mrc76/Desktop/Ece350/Processor/Test Files/Assembly Files/final.mem";
 	assign score = 64'd8;
-	assign AN = 8'b1111_1110;
+	
 	//VGA
 	VGAController breakout(
 	.clk(clock),
