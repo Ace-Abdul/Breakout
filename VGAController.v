@@ -14,7 +14,7 @@ module VGAController(
 	output[3:0] VGA_G,  // Green Signal Bits
 	output[3:0] VGA_B,  // Blue Signal Bits
 	output [31:0] isActive,
-	output [31:0] isContact, isTContact, isBContact, isLContact,
+	output reg [31:0] isContact, isTContact, isBContact, isLContact,
 	output [31:0] px,	// Paddle x-coordinate
 	output [31:0] py	// Paddle y-coordinate
 );
@@ -118,7 +118,7 @@ module VGAController(
 	wire isBlock, isEdge, isPaddle, isBall, contact;
 	
 
-	
+	reg [31:0] tcontact, lcontact, bcontact, rcontact;
 	// reg [8:0] ball_y[8:0] ;
 	reg [9:0] paddle_x;
 	reg [8:0] paddle_y;
@@ -165,26 +165,32 @@ module VGAController(
 	       blockHits [((ball_y[8:0] +5)/40)*16 + (ball_x[9:0] /40) ] <= 1'b0;
 	       blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] +5)/40 ] <= 1'b0;
 	       blockHits [((ball_y[8:0] +5)/40)*16 + ((ball_x[9:0] +5)/40) ] <= 1'b0;
+	       
 //	       for(yp=ball_y[8:0] ; yp<6; yp=yp+1) begin
 //		      for(xp=ball_x[9:0] ; xp<6; xp=xp+1)begin
 //				blockHits [(yp/40)*16 + (xp/40) ] <= 1'b0;
 //			  end
 //		end
+          isTContact <=  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 1)/40)] || blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 2)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 3)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 4)/40)]) ? 32'b1 : 32'b0; 
+	       isLContact <=  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0])/40)]) ? 32'b1 : 32'b0;
+	       isBContact <=  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] + 5)/40)]) ? 32'b1 : 32'b0;
+	       isContact <=  ball_y[8:0] <=160 && (blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] /40)] || blockHits [((ball_y[8:0] +5)/40)*16+((ball_x[9:0] +5)/40)]  || blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] +5)/40 ]  || blockHits [((ball_y[8:0] +5)/40)*16 + ((ball_x[9:0] +5)/40) ]) ? 32'b1 : 32'b0;
+
 	   end
 	   	   
 	   
 	end
-	assign tcontact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 1)/40)] || blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 2)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 3)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 4)/40)]) ;
-	assign lcontact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0])/40)]);
-	assign rcontact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] + 5)/40)]);
-	assign bcontact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 1)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 2)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 3)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 4)/40)]);
+//	assign isContact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 1)/40)] || blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 2)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 3)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 4)/40)]) ;
+//	assign isTContact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0])/40)]);
+//	assign isBContact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] + 5)/40)]);
+//	assign isLContact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 1)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 2)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 3)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 4)/40)]);
 
-	assign contact =  ball_y[8:0] <=160 && (blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] /40)] || blockHits [((ball_y[8:0] +5)/40)*16+((ball_x[9:0] +5)/40)]  || blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] +5)/40 ]  || blockHits [((ball_y[8:0] +5)/40)*16 + ((ball_x[9:0] +5)/40) ]);
+//	assign contact =  ball_y[8:0] <=160 && (blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] /40)] || blockHits [((ball_y[8:0] +5)/40)*16+((ball_x[9:0] +5)/40)]  || blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] +5)/40 ]  || blockHits [((ball_y[8:0] +5)/40)*16 + ((ball_x[9:0] +5)/40) ]);
 
-    assign isContact = contact ? 32'b1 : 32'b0;
-    assign isTContact = tcontact ? 32'b1 : 32'b0;
-    assign isBContact = bcontact ? 32'b1 : 32'b0;
-    assign isLContact = lcontact ? 32'b1 : 32'b0;
+//    assign isContact = contact ? 32'b1 : 32'b0;
+//    assign isTContact = tcontact ? 32'b1 : 32'b0;
+//    assign isBContact = bcontact ? 32'b1 : 32'b0;
+//    assign isLContact = lcontact ? 32'b1 : 32'b0;
     assign RED = 12'b1111_0000_0000; 
 	assign GREEN = 12'b0000_1111_0000; 
 	assign BLUE = 12'b0000_0000_1111; 
