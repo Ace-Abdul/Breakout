@@ -28,8 +28,8 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 	input clock, reset, up, left, down, right;
 	output [3:0] VGA_R, VGA_G, VGA_B;
 	output hSync, vSync;
-	output [7:0] AN;
-	output [6:0] SEG;
+	output reg [7:0]  AN;
+	output reg [6:0]  SEG;
 	
 //VGA wires
 	wire [31:0] isActive,isContact;
@@ -69,9 +69,8 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 	.isActive(isActive),
 	.isContact(isContact),
 	.px(px),	// Paddle x-coordinate
-	.py(py),	// Paddle y-coordinate
-	.AN(AN),	// Paddle y-coordinate
-	.SEG(SEG)
+	.py(py)	// Paddle y-coordinate
+	
 );
 	
 	// Main Processing Unit
@@ -110,5 +109,54 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 		.addr(memAddr[11:0]), 
 		.dataIn(memDataIn), 
 		.dataOut(memDataOut));
+
+
+	always @(isActive[0]) begin
+		if(score>10)begin
+		  	AN<= 8'b1111_1110;
+
+			case(score % 10)
+
+			0: SEG = 7'b0000001;
+			1: SEG = 7'b1001111;
+			2: SEG = 7'b0010010;
+			3: SEG = 7'b0000110;
+			4: SEG = 7'b1001100;
+			5: SEG = 7'b0100100;
+			6: SEG = 7'b0100000;
+			7: SEG = 7'b0001111;
+			8: SEG = 7'b0000000;
+			9: SEG = 7'b0000100;
+			default: SEG = 7'b0000001;
+
+			endcase
+
+			#100
+
+			AN<= 8'b1111_1101;
+
+			case(score / 10)
+
+			0: SEG = 7'b0000001;
+			1: SEG = 7'b1001111;
+			2: SEG = 7'b0010010;
+			3: SEG = 7'b0000110;
+			4: SEG = 7'b1001100;
+			5: SEG = 7'b0100100;
+			6: SEG = 7'b0100000;
+			7: SEG = 7'b0001111;
+			8: SEG = 7'b0000000;
+			9: SEG = 7'b0000100;
+			default: SEG = 7'b0000001;
+
+			endcase
+
+
+		end
+
+
+
+
+	end
 
 endmodule
