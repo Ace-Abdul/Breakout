@@ -35,8 +35,6 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 	wire [31:0] isActive,isContact;
 	wire [31:0] px;	// Paddle x-coordinate
 	wire [31:0] py;	// Paddle y-coordinate
-	wire ball_x;
-	assign ball_x = 1'b0;
 
 //Processor wires
 	wire mwe, rwe;
