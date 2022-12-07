@@ -64,7 +64,7 @@ module seg7_control(
     always @(anode_select) begin
         case(anode_select) 
             3'b000 : an = 8'b1111_1110;   
-            3'b001 : an = 8'b0111_1111;  
+            3'b001 : an = 8'b1111_1101;  
 //            3'b010 : an = 8'b1111_1011;  
 //            3'b011 : an = 8'b1111_0111;
 //            3'b100 : an = 8'b1110_1111;   
