@@ -8,13 +8,14 @@ module VGAController(
 	input right,
 	input [31:0] ball_x,// Ball x-coordinate
 	input [31:0] ball_y,// Ball y-coordinate
+	input [31:0] reg5,
 	output hSync, 		// H Sync Signal
 	output vSync, 		// Veritcal Sync Signal
 	output[3:0] VGA_R,  // Red Signal Bits
 	output[3:0] VGA_G,  // Green Signal Bits
 	output[3:0] VGA_B,  // Blue Signal Bits
 	output [31:0] isActive,
-	output reg [31:0] isContact, isTContact, isBContact, isLContact,
+	output reg [31:0] isContact, isTContact, isBContact, isLContact, isRContact,
 	output [31:0] px,	// Paddle x-coordinate
 	output [31:0] py	// Paddle y-coordinate
 );
@@ -117,8 +118,7 @@ module VGAController(
 	wire[BITS_PER_COLOR-1:0] colorOut, blockColor, paddleColor, RED, GREEN, BLUE, WHITE, YELLOW, notBackgroundColor; 			  
 	wire isBlock, isEdge, isPaddle, isBall, contact;
 	
-
-	reg [31:0] tcontact, lcontact, bcontact, rcontact;
+//    reg [31:0] isRContact;
 	// reg [8:0] ball_y[8:0] ;
 	reg [9:0] paddle_x;
 	reg [8:0] paddle_y;
@@ -132,6 +132,7 @@ module VGAController(
 	   paddle_y = 9'd440;
 //     blockHits = 80'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
 	   blockHits = 64'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
+//     blockHits = 64'b0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000;
 	   #20;
 	   $finish;
 	end
@@ -155,30 +156,86 @@ module VGAController(
 	   
 	//    if (paddle_y < 472 & down) begin
 	//        paddle_y <= paddle_y + 9'd3;
-	   if (reset) begin
-		 blockHits = 64'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
-	   end
+//	   if (reset) begin
+//		 blockHits = 64'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
+//	   end
 	   //end
-
-	   if(ball_y[8:0]  <= 160) begin
-	       blockHits [ (ball_y[8:0] /40)*16 + (ball_x[9:0] /40) ] <= 1'b0;
-	       blockHits [((ball_y[8:0] +5)/40)*16 + (ball_x[9:0] /40) ] <= 1'b0;
-	       blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] +5)/40 ] <= 1'b0;
-	       blockHits [((ball_y[8:0] +5)/40)*16 + ((ball_x[9:0] +5)/40) ] <= 1'b0;
+        end
+        always @(posedge screenEnd) begin
+	   if(isTContact) begin
+	       if (reg5 == 1) begin
+	           blockHits[((ball_y[8:0] - 2)/40)*16+((ball_x[9:0] + 4)/40)] <= 1'b0;
+	       end
+	       if (reg5 == 2) begin
+	           blockHits[((ball_y[8:0] - 2)/40)*16+((ball_x[9:0])/40)] <= 1'b0;
+	       end
+	       if (reg5 == 3) begin
+	           blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 4)/40)] <= 1'b0;
+	       end
+	       if (reg5 == 4) begin
+	           blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)] <= 1'b0;
+	       end
+	   end
+	   else if (isBContact && ball_y[8:0] < 130) begin
+	       if (reg5 == 1) begin
+	           blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 4)/40)] <= 1'b0;
+	       end
+	       if (reg5 == 2) begin
+	           blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)] <= 1'b0;
+	       end
+	       if (reg5 == 3) begin
+	           blockHits[((ball_y[8:0] + 6)/40)*16+((ball_x[9:0] + 4)/40)] <= 1'b0;
+	       end
+	       if (reg5 == 4) begin
+	           blockHits[((ball_y[8:0] + 6)/40)*16+((ball_x[9:0])/40)] <= 1'b0;
+	       end
+	   end
+	   else if (isLContact) begin
+	       if (reg5 == 1) begin
+	           blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 2)/40)] <= 1'b0;
+	       end
+	       if (reg5 == 2) begin
+	           blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] - 2)/40)] <= 1'b0;
+	       end
+	       if (reg5 == 3) begin
+	           blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] + 2)/40)] <= 1'b0;
+	       end
+	       if (reg5 == 4) begin
+	           blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] - 2)/40)] <= 1'b0;
+	       end
+	   end
+	    else if (isRContact) begin
+	       if (reg5 == 1) begin
+	           blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 6)/40)] <= 1'b0;
+	       end
+	       if (reg5 == 2) begin
+	           blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 2)/40)] <= 1'b0;
+	       end
+	       if (reg5 == 3) begin
+	           blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] + 6)/40)] <= 1'b0;
+	       end
+	       if (reg5 == 4) begin
+	           blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] + 2)/40)] <= 1'b0;
+	       end
+	   end
 	       
 //	       for(yp=ball_y[8:0] ; yp<6; yp=yp+1) begin
 //		      for(xp=ball_x[9:0] ; xp<6; xp=xp+1)begin
 //				blockHits [(yp/40)*16 + (xp/40) ] <= 1'b0;
 //			  end
-//		end
-          isTContact <=  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 1)/40)] || blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 2)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 3)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 4)/40)]) ? 32'b1 : 32'b0; 
-	       isLContact <=  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0])/40)]) ? 32'b1 : 32'b0;
-	       isBContact <=  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] + 5)/40)]) ? 32'b1 : 32'b0;
-	       isContact <=  ball_y[8:0] <=160 && (blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] /40)] || blockHits [((ball_y[8:0] +5)/40)*16+((ball_x[9:0] +5)/40)]  || blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] +5)/40 ]  || blockHits [((ball_y[8:0] +5)/40)*16 + ((ball_x[9:0] +5)/40) ]) ? 32'b1 : 32'b0;
-
-	   end
-	   	   
-	   
+//           isTContact <=  ball_y[8:0] <160 && (blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 1)/40)] || blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 2)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 3)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 4)/40)]) ? 32'b1 : 32'b0; 
+//	       isLContact <=  ball_y[8:0] <160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0])/40)]) ? 32'b1 : 32'b0;
+//	       isBContact <=  ball_y[8:0] <130 && (blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 1)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 2)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 3)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 4)/40)]) ? 32'b1 : 32'b0;
+//	       isRContact <=  ball_y[8:0] <160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] + 5)/40)]) ? 32'b1 : 32'b0;
+//           isContact <= (isTContact || isLContact || isBContact || isRContact);
+        isTContact <=  ball_y[8:0] <160 && blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 2)/40)] && (reg5 == 3 || reg5 == 4) && (ball_y[8:0] % 40 > 35)? 32'b1 : 32'b0; 
+	    isLContact <=  ball_y[8:0] <160 && blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)] && (reg5 == 1 || reg5 == 3) && (ball_x[9:0] % 40 < 5)? 32'b1 : 32'b0;
+	    isBContact <=  ball_y[8:0] <130 && blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] + 2)/40)] && (reg5 == 1 || reg5 == 2) && (ball_y[8:0] % 40 < 5) ? 32'b1 : 32'b0;
+	    isRContact <=  ball_y[8:0] <160 && blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 4)/40)] && (reg5 == 2 || reg5 == 4) && (ball_x[9:0] % 40 > 35) ? 32'b1 : 32'b0;
+        isContact <= (isTContact || isLContact || isBContact || isRContact) ? 32'b1 : 32'b0;
+	   	if (isContact[0]) begin
+	       #100 $finish;
+	    end
 	end
 //	assign isContact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 1)/40)] || blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 2)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 3)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 4)/40)]) ;
 //	assign isTContact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0])/40)]);
@@ -200,7 +257,7 @@ module VGAController(
 	
 	assign isBlock = (y < 160) &&  (blockHits[blockAddr]);
 	assign isBlockEdge = isBlock && (x > 0) && (y % 40 == 0 || x % 40 == 0);
-	assign blockColor = isBlockEdge ? 12'd0 : RED;
+	assign blockColor = isBlockEdge ? WHITE : RED;
 	
 	assign paddleColor = isPaddle ? BLUE : blockColor;
 	assign notBackgroundColor = isBall ? YELLOW : paddleColor;
