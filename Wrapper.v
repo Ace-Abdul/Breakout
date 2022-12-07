@@ -48,7 +48,7 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 	// ADD YOUR MEMORY FILE HERE
 	localparam INSTR_FILE = "C:/Users/mrc76/Desktop/Ece350/Processor/Test Files/Assembly Files/final.mem";
 	wire [31:0] score;
-	assign score = brickimp[0] ? 32'd15 : 32'd21;
+	//assign score = brickimp[0] ? 32'd15 : 32'd21;
 	
 	//VGA
 	VGAController bo(
@@ -67,6 +67,7 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 	.VGA_G(VGA_G),  // Green Signal Bits
 	.VGA_B(VGA_B),  // Blue Signal Bits
 	.isActive(isActive),
+	.score(score),
 	.isContact(brickimp),
 	.isTContact(topbrickimp),
 	.isBContact(bottombrickimp),
