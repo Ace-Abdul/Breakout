@@ -1,12 +1,12 @@
 module regfile(
 	clock, ctrl_writeEnable, ctrl_reset, ctrl_writeReg,
 	ctrl_readRegA, ctrl_readRegB, data_writeReg, data_readRegA,
-	data_readRegB, reg1, reg2, reg20, reg22, VGAready, paddlex, paddley, brickimp, topbrickimp, bottombrickimp, leftbrickimp);
+	data_readRegB, reg1, reg2, reg5, reg20, reg22, VGAready, paddlex, paddley, brickimp, topbrickimp, bottombrickimp, leftbrickimp);
 	
 	input clock, ctrl_writeEnable, ctrl_reset;
 	input [4:0] ctrl_writeReg, ctrl_readRegA, ctrl_readRegB;
 	input [31:0] data_writeReg, VGAready, paddlex, paddley, brickimp, topbrickimp, bottombrickimp, leftbrickimp;
-	output [31:0] data_readRegA, data_readRegB, reg1, reg2, reg20, reg22;
+	output [31:0] data_readRegA, data_readRegB, reg1, reg2, reg5, reg20, reg22;
 
     wire is_in1, is_vga1, is_px1, is_py1, is_bi1, is_tbi1, is_bbi1, is_lbi1, is_in2, is_vga2, is_px2, is_py2, is_bi2, is_tbi2, is_bbi2, is_lbi2;
     wire [31:0] data_readRegAint, data_readRegAint2, data_readRegAint3, data_readRegAint4, data_readRegAint5, data_readRegAint6, data_readRegBint, data_readRegBint2, data_readRegBint3, data_readRegBint4, data_readRegBint5, data_readRegBint6;
@@ -68,6 +68,7 @@ module regfile(
 
 	assign reg1 = registers[1];
 	assign reg2 = registers[2];
+	assign reg5 = registers[5];
 	assign reg20 = registers[20];
 	assign reg22 = registers[22];
 	
