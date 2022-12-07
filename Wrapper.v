@@ -47,8 +47,8 @@ module Wrapper (clock, reset, up, left, down, right, VGA_R, VGA_G, VGA_B, hSync,
 
 	// ADD YOUR MEMORY FILE HERE
 	localparam INSTR_FILE = "C:/Users/mrc76/Desktop/Ece350/Processor/Test Files/Assembly Files/final.mem";
-	
-	assign score = brickimp[0] ? 64'd15 : 64'd21;
+	wire [31:0] score;
+	assign score = brickimp[0] ? 32'd15 : 32'd21;
 	
 	//VGA
 	VGAController bo(
