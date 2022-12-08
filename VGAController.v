@@ -15,7 +15,8 @@ module VGAController(
 	output[3:0] VGA_G,  // Green Signal Bits
 	output[3:0] VGA_B,  // Blue Signal Bits
 	output [31:0] isActive,
-	output reg [31:0] isContact, isTContact, isBContact, isLContact, isRContact, score,
+	output reg [31:0] score,
+	output reg [31:0] isContact, isTContact, isBContact, isLContact, isRContact,
 	output [31:0] px,	// Paddle x-coordinate
 	output [31:0] py	// Paddle y-coordinate
 );
@@ -137,12 +138,13 @@ module VGAController(
 	   $finish;
 	end
     integer i;
+
     always @(posedge screenEnd) begin
 //       if(up | left | down | right)begin
 //        assign contact = 1'b0;
 //       end
        
-	   if (paddle_x > 3 & left) begin
+	   if (paddle_x > 0 & left) begin
 	       paddle_x <= paddle_x - 10'd3;
 	   end
 	   
@@ -229,15 +231,15 @@ module VGAController(
 //	       isRContact <=  ball_y[8:0] <160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] + 5)/40)]) ? 32'b1 : 32'b0;
 //           isContact <= (isTContact || isLContact || isBContact || isRContact);
         isTContact <=  ball_y[8:0] <160 && blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 2)/40)] && (reg5 == 3 || reg5 == 4) && (ball_y[8:0] % 40 > 35)? 32'b1 : 32'b0; 
-	    isLContact <=  ball_y[8:0] <160 && blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)] && (reg5 == 1 || reg5 == 3) && (ball_x[9:0] % 40 > 35)? 32'b1 : 32'b0;
-	    isBContact <=  ball_y[8:0] <130 && blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] + 2)/40)] && (reg5 == 1 || reg5 == 2) && ((ball_y[8:0] + 4) % 40 < 5) ? 32'b1 : 32'b0;
-	    isRContact <=  ball_y[8:0] <160 && blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 4)/40)] && (reg5 == 2 || reg5 == 4) && ((ball_x[9:0] + 4) % 40 < 5)  && (!blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0])/40) -1]) && (!isTContact) && (!isBContact) && (!isLContact) ? 32'b1 : 32'b0;
+	    isLContact <=  ball_y[8:0] <160 && blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)] && (reg5 == 1 || reg5 == 3) && (ball_x[9:0] % 40 < 5)? 32'b1 : 32'b0;
+	    isBContact <=  ball_y[8:0] <130 && blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] + 2)/40)] && (reg5 == 1 || reg5 == 2) && (ball_y[8:0] % 40 < 5) ? 32'b1 : 32'b0;
+	    isRContact <=  ball_y[8:0] <160 && blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 4)/40)] && (reg5 == 2 || reg5 == 4) && (ball_x[9:0] % 40 > 35) ? 32'b1 : 32'b0;
         isContact <= (isTContact || isLContact || isBContact || isRContact) ? 32'b1 : 32'b0;
-//	   	if (isContact[0]) begin
-//	       #10000 $finish;
-//	    end
-        score<=0;
-	    for(i=0; i<64; i=i+1) begin
+	   	if (isContact[0]) begin
+	       #100 $finish;
+	    end
+	    score<=0;
+	    for(i=0; i<64;i=i+1) begin
 	       score <= score + !blockHits[i];
 	    end
 	end
@@ -260,19 +262,24 @@ module VGAController(
 	assign colorOut = active ? colorData : 12'd0; // When not active, output black
 	
 	assign isBlock = (y < 160) &&  (blockHits[blockAddr]);
-	assign isBlockEdge = isBlock && (x > 0) && (y % 40 == 0 || x % 40 == 0);
-	assign blockColor = isBlockEdge ? WHITE : RED;
-	
+	assign isBlockEdge = (isBlock && (x > 0) && (y % 40 == 0 || x % 40 == 0)) ;
+	assign blockColor = isBlockEdge || isLivesEdge ? 12'd0 : RED;
+	wire isLives, isLivesEdge;
+	assign isLivesEdge = ((x==628 && isLives)||(x==634 && isLives));
 	assign paddleColor = isPaddle ? BLUE : blockColor;
-	assign notBackgroundColor = isBall ? YELLOW : paddleColor;
+	//assign livesColor = isBall || isLives ? YELLOW : paddleColor;
+	//assign livesEdge = ((x==630 && isLives)||(x==635 && isLives)) ? YELLOW : paddleColor;
 
+	assign notBackgroundColor = isBall || (isLives && !isLivesEdge) ? YELLOW : paddleColor;
 
-
-	assign isBall = ((x >= ball_x) & (x <= ball_x + 5)) & ((y >= ball_y) & (y <= ball_y + 5));
+    wire[2:0] lives;
+    assign lives = 3'd2;
+    assign isBall = ((x >= ball_x) & (x <= ball_x + 5)) & ((y >= ball_y) & (y <= ball_y + 5));
+	assign isLives = (((x >= 623) && lives==3) || ((x >= 629) && lives==2) || ((x >= 635) && lives==1)) && ((y >=475));
 	assign isPaddle = ((x >= paddle_x) & (x <= paddle_x + 40)) & ((y >= paddle_y) & (y <= paddle_y + 10));
 	// wrapper(ball_x[9:0] , ball_y[8:0] , contact, active)
 
 
 	// Quickly assign the output colors to their channels using concatenation
-	assign {VGA_R, VGA_G, VGA_B} = (isBlock || isPaddle || isBall) ? notBackgroundColor : 12'd0;
+	assign {VGA_R, VGA_G, VGA_B} = (isBlock || isPaddle || isBall || isLives) ? notBackgroundColor : 12'd0;
 endmodule
