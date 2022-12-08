@@ -1,37 +1,17 @@
 `timescale 1ns / 1ps
-// Created by David J. Marion
-// Date 7.22.2022
-// For NexysA7 Accelerometer Reading
-
 
 module seg7_control(
     input CLK100MHZ,
-    input [14:0] acl_data,
+    input [31:0] acl_data,
     output reg [6:0] seg,
-    output reg dp,
+    output dp,
     output reg [7:0] an
     );
-    
-    // Take sign bits out of accelerometer data
-    wire x_sign, y_sign, z_sign;
-    assign x_sign = acl_data[14];
-    assign y_sign = acl_data[9];
-    assign z_sign = acl_data[4];
-    
-    // Take 6 bits of axis data out of accelerometer data
-    wire [3:0] x_data, y_data, z_data;
-    assign x_data = acl_data[13:10];
-    assign y_data = acl_data[8:5];
-    assign z_data = acl_data[3:0];
-    
-    // Binary to BCD conversion for each axis 6-bit data
-    wire [3:0] x_10, x_1, y_10, y_1, z_10, z_1;
-    assign x_10 = x_data / 10;
-    assign x_1  = x_data % 10;
-    assign y_10 = y_data / 10;
-    assign y_1  = y_data % 10;
-    assign z_10 = acl_data / 10;
-    assign z_1  = acl_data % 10;
+assign dp = 1'b1;
+    wire [3:0] x_10, x_1, y;
+    assign x_10 = acl_data / 10;
+    assign x_1  = acl_data % 10;
+    assign y = 4'b0;
     
     // Parameters for segment patterns
     parameter ZERO  = 7'b000_0001;  // 0
@@ -65,12 +45,12 @@ module seg7_control(
         case(anode_select) 
             3'b000 : an = 8'b1111_1110;   
             3'b001 : an = 8'b1111_1101;  
-//            3'b010 : an = 8'b1111_1011;  
-//            3'b011 : an = 8'b1111_0111;
-//            3'b100 : an = 8'b1110_1111;   
-//            3'b101 : an = 8'b1101_1111;  
-//            3'b110 : an = 8'b1011_1111;  
-//            3'b111 : an = 8'b0111_1111; 
+            3'b010 : an = 8'b1111_1011;  
+            3'b011 : an = 8'b1111_0111;
+            3'b100 : an = 8'b1110_1111;   
+            3'b101 : an = 8'b1101_1111;  
+            3'b110 : an = 8'b1011_1111;  
+            3'b111 : an = 8'b0111_1111; 
         endcase
     end
     
@@ -78,12 +58,8 @@ module seg7_control(
     always @*
         case(anode_select)
             3'b000 : begin
-                        if(z_sign)                  // if sign is negative
-                            dp = 1'b0;              // ON
-                        else
-                            dp = 1'b1;              // OFF 
                                 
-                        case(z_1)                   // Z axis ones digit
+                        case(x_1)                   
                             4'b0000 : seg = ZERO;
                             4'b0001 : seg = ONE;
                             4'b0010 : seg = TWO;
@@ -97,10 +73,9 @@ module seg7_control(
                         endcase
                     end
                     
-            3'b001 : begin  
-                        dp = 1'b1;                  // OFF  
+            3'b001 : begin                 
                         
-                        case(z_10)                  // Z axis tens digit
+                        case(x_10)                
                             4'b0000 : seg = ZERO;
                             4'b0001 : seg = ONE;
                             4'b0010 : seg = TWO;
@@ -114,18 +89,24 @@ module seg7_control(
                         endcase
                     end
                     
-            3'b010 : begin                          // anode not used
-                        dp = 1'b1;
-                        seg = NULL;     
+            3'b010 : begin                      
+                         case(y)             
+                            4'b0000 : seg = ZERO;
+                            4'b0001 : seg = ONE;
+                            4'b0010 : seg = TWO;
+                            4'b0011 : seg = THREE;
+                            4'b0100 : seg = FOUR;
+                            4'b0101 : seg = FIVE;
+                            4'b0110 : seg = SIX;
+                            4'b0111 : seg = SEVEN;
+                            4'b1000 : seg = EIGHT;
+                            4'b1001 : seg = NINE;
+                        endcase
                     end
                     
             3'b011 : begin
-                        if(y_sign)                  // if sign is negative
-                            dp = 1'b0;              // ON
-                        else
-                            dp = 1'b1;              // OFF
                         
-                        case(y_1)                   // Y axis ones digit
+                        case(y)                   // Y axis ones digit
                             4'b0000 : seg = ZERO;
                             4'b0001 : seg = ONE;
                             4'b0010 : seg = TWO;
@@ -139,10 +120,9 @@ module seg7_control(
                         endcase
                     end
                     
-            3'b100 : begin
-                        dp = 1'b1;                  // OFF
+            3'b100 : begin              
                          
-                        case(y_10)                  // Y axis tens digit
+                        case(y)                  // Y axis tens digit
                             4'b0000 : seg = ZERO;
                             4'b0001 : seg = ONE;
                             4'b0010 : seg = TWO;
@@ -156,19 +136,24 @@ module seg7_control(
                         endcase
                     end
                     
-            3'b101 : begin                          // anode not used
-                        dp = 1'b1;
-                        seg = NULL;    
-                        
+            3'b101 : begin                   
+                        case(y)              
+                            4'b0000 : seg = ZERO;
+                            4'b0001 : seg = ONE;
+                            4'b0010 : seg = TWO;
+                            4'b0011 : seg = THREE;
+                            4'b0100 : seg = FOUR;
+                            4'b0101 : seg = FIVE;
+                            4'b0110 : seg = SIX;
+                            4'b0111 : seg = SEVEN;
+                            4'b1000 : seg = EIGHT;
+                            4'b1001 : seg = NINE;
+                        endcase
                     end
                     
             3'b110 : begin 
-                        if(x_sign)                  // if sign is negative
-                            dp = 1'b0;              // ON
-                        else
-                            dp = 1'b1;              // OFF
                         
-                        case(x_1)                   // X axis ones digit
+                        case(y)                   // X axis ones digit
                             4'b0000 : seg = ZERO;
                             4'b0001 : seg = ONE;
                             4'b0010 : seg = TWO;
@@ -183,9 +168,8 @@ module seg7_control(
                     end
                     
             3'b111 : begin
-                        dp = 1'b1;                  // OFF
                          
-                        case(x_10)                  // X axis tens digit
+                        case(y)                  // X axis tens digit
                             4'b0000 : seg = ZERO;
                             4'b0001 : seg = ONE;
                             4'b0010 : seg = TWO;
