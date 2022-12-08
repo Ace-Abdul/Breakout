@@ -269,7 +269,7 @@ assign score = 48 - blockHits[0] - blockHits[1] - blockHits[2]- blockHits[3]- bl
 	
 	assign isBlock = (y < 160) &&  (blockHits[blockAddr]);
 	assign isBlockEdge = isBlock && (x > 0) && (y % 40 == 0 || x % 40 == 0);
-	assign blockColor = isBlockEdge || isLivesEdge ? 12'd0 : RED;
+	assign blockColor = (isBlockEdge || isLivesEdge) && !isLose ? 12'd0 : RED;
 	wire isLives, isLivesEdge;
 	assign isLivesEdge = ((x==628 && isLives)||(x==634 && isLives));
 	assign paddleColor = isPaddle ? BLUE : blockColor;
@@ -283,7 +283,7 @@ assign score = 48 - blockHits[0] - blockHits[1] - blockHits[2]- blockHits[3]- bl
 	assign isPaddle = ((x >= paddle_x) & (x <= paddle_x + 40)) & ((y >= paddle_y) & (y <= paddle_y + 10));
 	// wrapper(ball_x[9:0] , ball_y[8:0] , contact, active)
 
-    assign isWin = (score == 48 && lives > 0);
+    assign isWin = (score == 48);
     assign isLose = (lives < 1);
 
 	// Quickly assign the output colors to their channels using concatenation
@@ -291,5 +291,5 @@ assign score = 48 - blockHits[0] - blockHits[1] - blockHits[2]- blockHits[3]- bl
 	wire[3:0] VGA_Rint, VGA_Gint, VGA_Bint, VGA_Rint2, VGA_Gint2, VGA_Bint2;
 	assign {VGA_Rint, VGA_Gint, VGA_Bint} = (isBlock || isPaddle || isBall || isLives) ? notBackgroundColor : 12'd0;
 	assign {VGA_Rint2, VGA_Gint2, VGA_Bint2} = isLose ? RED : {VGA_Rint, VGA_Gint, VGA_Bint};
-	assign {VGA_R, VGA_G, VGA_B} = isWin ? GREEN : {VGA_Rint2, VGA_Gint2, VGA_Bint2};
+	assign {VGA_R, VGA_G, VGA_B} = (isBlock || isPaddle || isBall || isLives)&& !isWin ? notBackgroundColor : GREEN;
 endmodule
