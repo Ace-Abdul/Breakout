@@ -9,15 +9,15 @@ module VGAController(
 	input [31:0] ball_x,// Ball x-coordinate
 	input [31:0] ball_y,// Ball y-coordinate
 	input [31:0] reg5,
+	input [31:0] lives,
 	output hSync, 		// H Sync Signal
 	output vSync, 		// Veritcal Sync Signal
 	output[3:0] VGA_R,  // Red Signal Bits
 	output[3:0] VGA_G,  // Green Signal Bits
 	output[3:0] VGA_B,  // Blue Signal Bits
 	output [31:0] isActive,
-	output reg [31:0] score,
 	output reg [31:0] isContact, isTContact, isBContact, isLContact, isRContact,
-	output [31:0] px,	// Paddle x-coordinate
+	output [31:0] px, score,	// Paddle x-coordinate
 	output [31:0] py	// Paddle y-coordinate
 );
 	
@@ -112,12 +112,14 @@ module VGAController(
 	wire[BLOCK_ADDRESS_WIDTH-1:0] blockAddr; 	 // Block address 
 	//wire[BITS_PER_BLOCK - 1: 0] blockHits; 
 	wire wEnHits;
+	reg [31:0] wasTContact, wasLContact, wasBContact;
 
 	assign blockAddr = (y/40)*16 + (x/40);
 
 	// Assign to output color from register if active
 	wire[BITS_PER_COLOR-1:0] colorOut, blockColor, paddleColor, RED, GREEN, BLUE, WHITE, YELLOW, notBackgroundColor; 			  
 	wire isBlock, isEdge, isPaddle, isBall, contact;
+	wire isWin, isLose;
 	
 //    reg [31:0] isRContact;
 	// reg [8:0] ball_y[8:0] ;
@@ -132,19 +134,18 @@ module VGAController(
 	   paddle_x = 10'd300;
 	   paddle_y = 9'd440;
 //     blockHits = 80'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
-	   blockHits = 64'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111;
+	   blockHits = 64'b1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_1111_0000_0000_0000_0000;
 //     blockHits = 64'b0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000;
 	   #20;
 	   $finish;
 	end
     integer i;
-
     always @(posedge screenEnd) begin
 //       if(up | left | down | right)begin
 //        assign contact = 1'b0;
 //       end
        
-	   if (paddle_x > 0 & left) begin
+	   if (paddle_x > 3 & left) begin
 	       paddle_x <= paddle_x - 10'd3;
 	   end
 	   
@@ -230,18 +231,17 @@ module VGAController(
 //	       isBContact <=  ball_y[8:0] <130 && (blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 1)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 2)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 3)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 4)/40)]) ? 32'b1 : 32'b0;
 //	       isRContact <=  ball_y[8:0] <160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0] + 5)/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] + 5)/40)]) ? 32'b1 : 32'b0;
 //           isContact <= (isTContact || isLContact || isBContact || isRContact);
+        wasTContact <= isTContact;
+        wasLContact <= isLContact;
+        wasBContact <= isBContact;
         isTContact <=  ball_y[8:0] <160 && blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 2)/40)] && (reg5 == 3 || reg5 == 4) && (ball_y[8:0] % 40 > 35)? 32'b1 : 32'b0; 
-	    isLContact <=  ball_y[8:0] <160 && blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)] && (reg5 == 1 || reg5 == 3) && (ball_x[9:0] % 40 < 5)? 32'b1 : 32'b0;
-	    isBContact <=  ball_y[8:0] <130 && blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] + 2)/40)] && (reg5 == 1 || reg5 == 2) && (ball_y[8:0] % 40 < 5) ? 32'b1 : 32'b0;
-	    isRContact <=  ball_y[8:0] <160 && blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 4)/40)] && (reg5 == 2 || reg5 == 4) && (ball_x[9:0] % 40 > 35) ? 32'b1 : 32'b0;
+	    isLContact <=  ball_y[8:0] <160 && blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)] && (reg5 == 1 || reg5 == 3) && (ball_x[9:0] % 40 > 35)? 32'b1 : 32'b0;
+	    isBContact <=  ball_y[8:0] <130 && blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0] + 2)/40)] && (reg5 == 1 || reg5 == 2) && ((ball_y[8:0] + 4) % 40 < 5) ? 32'b1 : 32'b0;
+	    isRContact <=  ball_y[8:0] <160 && blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0] + 4)/40)] && (reg5 == 2 || reg5 == 4) && ((ball_x[9:0] + 4) % 40 < 5)  && (!blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0])/40) -1]) && (!isTContact) && (!isBContact) && (!isLContact) && (!wasTContact) && (!wasBContact) && (!wasLContact)? 32'b1 : 32'b0;
         isContact <= (isTContact || isLContact || isBContact || isRContact) ? 32'b1 : 32'b0;
-	   	if (isContact[0]) begin
-	       #100 $finish;
-	    end
-	    score<=0;
-	    for(i=0; i<64;i=i+1) begin
-	       score <= score + !blockHits[i];
-	    end
+//	   	if (isContact[0]) begin
+//	       #10000 $finish;
+//	    end
 	end
 //	assign isContact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 1)/40)] || blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 2)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 3)/40)] ||  blockHits[((ball_y[8:0])/40)*16+((ball_x[9:0] + 4)/40)]) ;
 //	assign isTContact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 1)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 2)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 3)/40)*16+((ball_x[9:0])/40)] || blockHits[((ball_y[8:0] + 4)/40)*16+((ball_x[9:0])/40)]);
@@ -249,7 +249,13 @@ module VGAController(
 //	assign isLContact =  ball_y[8:0] <=160 && (blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 1)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 2)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 3)/40)] || blockHits[((ball_y[8:0] + 5)/40)*16+((ball_x[9:0] + 4)/40)]);
 
 //	assign contact =  ball_y[8:0] <=160 && (blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] /40)] || blockHits [((ball_y[8:0] +5)/40)*16+((ball_x[9:0] +5)/40)]  || blockHits [(ball_y[8:0] /40)*16 + (ball_x[9:0] +5)/40 ]  || blockHits [((ball_y[8:0] +5)/40)*16 + ((ball_x[9:0] +5)/40) ]);
-
+assign score = 48 - blockHits[0] - blockHits[1] - blockHits[2]- blockHits[3]- blockHits[4]- blockHits[5]- blockHits[6]- blockHits[7]- blockHits[8]- blockHits[9]
+- blockHits[10] - blockHits[11] - blockHits[12]- blockHits[13]- blockHits[14]- blockHits[15]- blockHits[16]- blockHits[17]- blockHits[18]- blockHits[19]
+- blockHits[20] - blockHits[21] - blockHits[22]- blockHits[23]- blockHits[24]- blockHits[25]- blockHits[26]- blockHits[27]- blockHits[28]- blockHits[29] 
+- blockHits[30] - blockHits[31] - blockHits[32]- blockHits[33]- blockHits[34]- blockHits[35]- blockHits[36]- blockHits[37]- blockHits[38]- blockHits[39] 
+- blockHits[40] - blockHits[41] - blockHits[42]- blockHits[43]- blockHits[44]- blockHits[45]- blockHits[46]- blockHits[47]- blockHits[48]- blockHits[49] 
+- blockHits[50] - blockHits[51] - blockHits[52]- blockHits[53]- blockHits[54]- blockHits[55]- blockHits[56]- blockHits[57]- blockHits[58]- blockHits[59]
+- blockHits[60] - blockHits[61] - blockHits[62]- blockHits[63];
 //    assign isContact = contact ? 32'b1 : 32'b0;
 //    assign isTContact = tcontact ? 32'b1 : 32'b0;
 //    assign isBContact = bcontact ? 32'b1 : 32'b0;
@@ -262,7 +268,7 @@ module VGAController(
 	assign colorOut = active ? colorData : 12'd0; // When not active, output black
 	
 	assign isBlock = (y < 160) &&  (blockHits[blockAddr]);
-	assign isBlockEdge = (isBlock && (x > 0) && (y % 40 == 0 || x % 40 == 0)) ;
+	assign isBlockEdge = isBlock && (x > 0) && (y % 40 == 0 || x % 40 == 0);
 	assign blockColor = isBlockEdge || isLivesEdge ? 12'd0 : RED;
 	wire isLives, isLivesEdge;
 	assign isLivesEdge = ((x==628 && isLives)||(x==634 && isLives));
@@ -272,14 +278,19 @@ module VGAController(
 
 	assign notBackgroundColor = isBall || (isLives && !isLivesEdge) ? YELLOW : paddleColor;
 
-    wire[2:0] lives;
-    assign lives = 3'd2;
     assign isBall = ((x >= ball_x) & (x <= ball_x + 5)) & ((y >= ball_y) & (y <= ball_y + 5));
 	assign isLives = (((x >= 623) && lives==3) || ((x >= 629) && lives==2) || ((x >= 635) && lives==1)) && ((y >=475));
 	assign isPaddle = ((x >= paddle_x) & (x <= paddle_x + 40)) & ((y >= paddle_y) & (y <= paddle_y + 10));
 	// wrapper(ball_x[9:0] , ball_y[8:0] , contact, active)
 
+    wire isWin, isLose;
+    assign isWin = (score == 48 && lives > 0);
+    assign isLose = (lives < 1);
 
 	// Quickly assign the output colors to their channels using concatenation
-	assign {VGA_R, VGA_G, VGA_B} = (isBlock || isPaddle || isBall || isLives) ? notBackgroundColor : 12'd0;
+	
+	wire[3:0] VGA_Rint, VGA_Gint, VGA_Bint, VGA_Rint2, VGA_Gint2, VGA_Bint2;
+	assign {VGA_Rint, VGA_Gint, VGA_Bint} = (isBlock || isPaddle || isBall || isLives) ? notBackgroundColor : 12'd0;
+	assign {VGA_Rint2, VGA_Gint2, VGA_Bint2} = isLose ? RED : {VGA_Rint, VGA_Gint, VGA_Bint};
+	assign {VGA_R, VGA_G, VGA_B} = isWin ? GREEN : {VGA_Rint2, VGA_Gint2, VGA_Bint2};
 endmodule
