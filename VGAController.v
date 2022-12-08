@@ -283,7 +283,6 @@ assign score = 48 - blockHits[0] - blockHits[1] - blockHits[2]- blockHits[3]- bl
 	assign isPaddle = ((x >= paddle_x) & (x <= paddle_x + 40)) & ((y >= paddle_y) & (y <= paddle_y + 10));
 	// wrapper(ball_x[9:0] , ball_y[8:0] , contact, active)
 
-    wire isWin, isLose;
     assign isWin = (score == 48 && lives > 0);
     assign isLose = (lives < 1);
 
